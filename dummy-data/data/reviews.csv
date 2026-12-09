@@ -1,0 +1,41 @@
+case_id,step,reviewer_user_id,reviewer_role,decision,at,comment
+IM-0934,1,U04,paralegal,approved,2026-07-26,Fields checked against documents.
+IM-0934,2,U-A03,applicant,approved,2026-07-27,Details are correct.
+IM-0934,3,U02,attorney,approved,2026-07-28,Approved for signing.
+IM-0941,1,U05,paralegal,approved,2026-07-29,Fields checked against documents.
+IM-0941,2,U-A04,applicant,approved,2026-07-30,Details are correct.
+IM-0941,3,U03,attorney,approved,2026-07-31,Approved for signing.
+IM-0958,1,U05,paralegal,approved,2026-09-20,Fields checked against documents.
+IM-0958,2,U-A05,applicant,approved,2026-09-21,Details are correct.
+IM-0958,3,U02,attorney,approved,2026-09-22,Approved for signing.
+IM-0973,1,U04,paralegal,approved,2026-10-19,Fields checked against documents.
+IM-0973,2,U-A06,applicant,approved,2026-10-20,Details are correct.
+IM-0973,3,U02,attorney,approved,2026-10-21,Approved for signing.
+IM-0988,1,U04,paralegal,approved,2026-11-15,Fields checked against documents.
+IM-0988,2,U-A07,applicant,approved,2026-11-16,Details are correct.
+IM-0988,3,U03,attorney,approved,2026-11-17,Approved for signing.
+IM-1012,1,U05,paralegal,approved,2026-11-21,Fields checked against documents.
+IM-1012,2,U-A08,applicant,approved,2026-11-22,Details are correct.
+IM-1012,3,U03,attorney,approved,2026-11-23,Approved for signing.
+IM-1018,1,U05,paralegal,approved,2026-11-26,Fields checked against documents.
+IM-1018,2,U-A09,applicant,approved,2026-11-27,Details are correct.
+IM-1018,3,U02,attorney,approved,2026-11-28,Approved for signing.
+IM-1021,1,U04,paralegal,approved,2026-12-03,Fields checked against documents.
+IM-1021,2,U-A10,applicant,approved,2026-12-04,Details are correct.
+IM-1021,3,U02,attorney,approved,2026-12-05,Approved for signing.
+IM-1024,1,U04,paralegal,pending,,
+IM-1027,1,U05,paralegal,approved,2026-12-03,Fields checked against documents.
+IM-1027,2,U-A12,applicant,approved,2026-12-04,Details are correct.
+IM-1027,3,U03,attorney,approved,2026-12-05,Approved for signing.
+IM-1030,1,U05,paralegal,pending,,
+IM-1033,1,U04,paralegal,approved,2026-12-06,Fields checked against documents.
+IM-1033,2,U-A14,applicant,changes_requested,2026-12-07,"My date of birth is 12 April 1994, the draft says 4 December 1994 (day and month swapped)."
+IM-1036,1,U04,paralegal,approved,2026-11-23,Fields checked against documents.
+IM-1036,2,U-A15,applicant,approved,2026-11-24,Details are correct.
+IM-1036,3,U02,attorney,approved,2026-11-25,Approved for signing.
+IM-1042,1,U04,paralegal,approved,2026-12-07,Fields checked against documents.
+IM-1042,2,U-A19,applicant,approved,2026-12-08,Details are correct.
+IM-1042,3,U02,attorney,pending,,
+IM-1043,1,U04,paralegal,approved,2026-12-04,Fields checked against documents.
+IM-1043,2,U-A20,applicant,approved,2026-12-05,Details are correct.
+IM-1043,3,U02,attorney,approved,2026-12-06,Approved for signing.

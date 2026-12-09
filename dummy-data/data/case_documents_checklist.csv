@@ -1,0 +1,172 @@
+case_id,slot,doc_type,label,uploaded_by,rule,status
+IM-0899,passport,passport,Passport bio page,applicant,required,accepted
+IM-0899,i94,i94,I-94 arrival record,applicant,required,not_required_import
+IM-0899,degree,degree,Degree certificate,applicant,required,not_required_import
+IM-0899,resume,resume,Resume / CV,applicant,required,not_required_import
+IM-0899,paystub,paystub,Recent pay stub,applicant,required,not_required_import
+IM-0899,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,not_required_import
+IM-0899,offer_letter,offer_letter,Offer letter,employer,required,not_required_import
+IM-0899,employment_letter,employment_letter,Employment verification / support letter,employer,required,not_required_import
+IM-0917,passport,passport,Passport bio page,applicant,required,accepted
+IM-0917,i94,i94,I-94 arrival record,applicant,required,not_required_import
+IM-0917,degree,degree,Degree certificate,applicant,required,not_required_import
+IM-0917,resume,resume,Resume / CV,applicant,required,not_required_import
+IM-0917,paystub,paystub,Recent pay stub,applicant,required,not_required_import
+IM-0917,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,not_required_import
+IM-0917,offer_letter,offer_letter,Offer letter,employer,required,not_required_import
+IM-0917,employment_letter,employment_letter,Employment verification / support letter,employer,required,not_required_import
+IM-0934,passport,passport,Passport bio page,applicant,required,accepted
+IM-0934,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-0934,degree,degree,Degree certificate,applicant,required,accepted
+IM-0934,resume,resume,Resume / CV,applicant,required,accepted
+IM-0934,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-0934,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-0934,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-0934,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-0941,passport,passport,Passport bio page,applicant,required,accepted
+IM-0941,resume,resume,Resume / CV,applicant,required,accepted
+IM-0941,degree,degree,Degree certificate,applicant,required,accepted
+IM-0941,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-0941,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-0958,passport,passport,Passport bio page,applicant,required,accepted
+IM-0958,i94,i94,I-94 arrival record,applicant,if_in_us,accepted
+IM-0958,resume,resume,Resume / CV,applicant,required,accepted
+IM-0958,degree,degree,Degree certificate,applicant,required,accepted
+IM-0958,recommendation_letter_1,recommendation_letter,Expert recommendation letter,employer,required_x2,accepted
+IM-0958,recommendation_letter_2,recommendation_letter,Expert recommendation letter,employer,required_x2,accepted
+IM-0958,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-0973,passport,passport,Passport bio page,applicant,required,accepted
+IM-0973,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-0973,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-0973,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-0973,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-0988,passport,passport,Passport bio page,applicant,required,accepted
+IM-0988,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-0988,degree,degree,Degree certificate,applicant,required,accepted
+IM-0988,resume,resume,Resume / CV,applicant,required,accepted
+IM-0988,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-0988,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-0988,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-0988,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1012,passport,passport,Passport bio page,applicant,required,accepted
+IM-1012,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1012,degree,degree,Degree certificate,applicant,required,accepted
+IM-1012,resume,resume,Resume / CV,applicant,required,accepted
+IM-1012,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1012,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1012,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1012,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1018,passport,passport,Passport bio page,applicant,required,accepted
+IM-1018,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1018,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1018,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1018,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1021,passport,passport,Passport bio page,applicant,required,accepted
+IM-1021,resume,resume,Resume / CV,applicant,required,accepted
+IM-1021,degree,degree,Degree certificate,applicant,required,accepted
+IM-1021,recommendation_letter_1,recommendation_letter,Expert recommendation letter,employer,required_x2,accepted
+IM-1021,recommendation_letter_2,recommendation_letter,Expert recommendation letter,employer,required_x2,accepted
+IM-1021,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1024,passport,passport,Passport bio page,applicant,required,accepted
+IM-1024,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1024,degree,degree,Degree certificate,applicant,required,accepted
+IM-1024,resume,resume,Resume / CV,applicant,required,accepted
+IM-1024,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1024,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1024,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1024,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1027,passport,passport,Passport bio page,applicant,required,accepted
+IM-1027,resume,resume,Resume / CV,applicant,required,accepted
+IM-1027,degree,degree,Degree certificate,applicant,required,accepted
+IM-1027,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1027,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1030,passport,passport,Passport bio page,applicant,required,accepted
+IM-1030,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1030,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1030,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1030,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1033,passport,passport,Passport bio page,applicant,required,accepted
+IM-1033,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1033,degree,degree,Degree certificate,applicant,required,accepted
+IM-1033,resume,resume,Resume / CV,applicant,required,accepted
+IM-1033,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1033,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1033,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1033,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1036,passport,passport,Passport bio page,applicant,required,accepted
+IM-1036,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1036,degree,degree,Degree certificate,applicant,required,accepted
+IM-1036,resume,resume,Resume / CV,applicant,required,accepted
+IM-1036,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1036,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1036,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1036,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1039,passport,passport,Passport bio page,applicant,required,accepted
+IM-1039,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1039,degree,degree,Degree certificate,applicant,required,not_uploaded
+IM-1039,resume,resume,Resume / CV,applicant,required,accepted
+IM-1039,paystub,paystub,Recent pay stub,applicant,required,not_uploaded
+IM-1039,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1039,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1039,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1040,passport,passport,Passport bio page,applicant,required,accepted
+IM-1040,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1040,degree,degree,Degree certificate,applicant,required,accepted
+IM-1040,resume,resume,Resume / CV,applicant,required,accepted
+IM-1040,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1040,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1040,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1040,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1041,passport,passport,Passport bio page,applicant,required,accepted
+IM-1041,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1041,degree,degree,Degree certificate,applicant,required,accepted
+IM-1041,resume,resume,Resume / CV,applicant,required,accepted
+IM-1041,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1041,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1041,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1041,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1042,passport,passport,Passport bio page,applicant,required,accepted
+IM-1042,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1042,degree,degree,Degree certificate,applicant,required,accepted
+IM-1042,resume,resume,Resume / CV,applicant,required,accepted
+IM-1042,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1042,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1042,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1042,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1043,passport,passport,Passport bio page,applicant,required,accepted
+IM-1043,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1043,degree,degree,Degree certificate,applicant,required,accepted
+IM-1043,resume,resume,Resume / CV,applicant,required,accepted
+IM-1043,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1043,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1043,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1043,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1044,passport,passport,Passport bio page,applicant,required,needs_review
+IM-1044,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1044,degree,degree,Degree certificate,applicant,required,accepted
+IM-1044,resume,resume,Resume / CV,applicant,required,accepted
+IM-1044,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1044,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1044,offer_letter,offer_letter,Offer letter,employer,required,not_uploaded
+IM-1044,employment_letter,employment_letter,Employment verification / support letter,employer,required,not_uploaded
+IM-1045,passport,passport,Passport bio page,applicant,required,not_uploaded
+IM-1045,i94,i94,I-94 arrival record,applicant,required,not_uploaded
+IM-1045,degree,degree,Degree certificate,applicant,required,not_uploaded
+IM-1045,resume,resume,Resume / CV,applicant,required,not_uploaded
+IM-1045,paystub,paystub,Recent pay stub,applicant,required,not_uploaded
+IM-1045,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,not_uploaded
+IM-1045,offer_letter,offer_letter,Offer letter,employer,required,not_uploaded
+IM-1045,employment_letter,employment_letter,Employment verification / support letter,employer,required,not_uploaded
+IM-1046,passport,passport,Passport bio page,applicant,required,rejected
+IM-1046,i94,i94,I-94 arrival record,applicant,required,accepted
+IM-1046,degree,degree,Degree certificate,applicant,required,accepted
+IM-1046,resume,resume,Resume / CV,applicant,required,accepted
+IM-1046,paystub,paystub,Recent pay stub,applicant,required,accepted
+IM-1046,prior_i797,prior_i797,Prior USCIS approval notice (I-797),applicant,required,accepted
+IM-1046,offer_letter,offer_letter,Offer letter,employer,required,accepted
+IM-1046,employment_letter,employment_letter,Employment verification / support letter,employer,required,not_uploaded
+IM-1047,passport,passport,Passport bio page,applicant,required,accepted
+IM-1047,resume,resume,Resume / CV,applicant,required,accepted
+IM-1047,degree,degree,Degree certificate,applicant,required,accepted
+IM-1047,employment_letter,employment_letter,Employment verification / support letter,employer,required,accepted
+IM-1047,offer_letter,offer_letter,Offer letter,employer,required,accepted

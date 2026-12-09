@@ -1,0 +1,15 @@
+case_id,receipt_number,date,event,detail
+IM-0899,TST2590000899,2025-04-18,case_received,I-129 received
+IM-0899,TST2590000899,2025-06-02,approved,Approval notice I-797A issued
+IM-0917,TST2690000917,2026-04-22,case_received,I-129 received
+IM-0917,TST2690000917,2026-08-20,rfe_issued,Request for Evidence: specialty occupation
+IM-0917,TST2690000917,2026-11-07,rfe_response_received,Response to RFE received
+IM-0934,TST2690000934,2026-08-06,case_received,I-129 received
+IM-0934,TST2690000934,2026-11-17,approved,Approval notice I-797A issued
+IM-0941,TST2690000941,2026-08-09,case_received,I-129 received
+IM-0941,TST2690000941,2026-11-24,denied,Denial notice issued
+IM-0958,TST2690000958,2026-09-29,case_received,I-129 received
+IM-0958,TST2690000958,2026-11-03,rfe_issued,Request for Evidence: sustained acclaim
+IM-0973,TST2690000973,2026-10-27,case_received,I-129 received
+IM-0988,TST2690000988,2026-11-22,case_received,I-129 received with premium processing
+IM-1012,TST2690001012,2026-12-06,case_received,I-129 received

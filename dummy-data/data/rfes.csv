@@ -1,0 +1,3 @@
+rfe_id,case_id,receipt_number,issued_on,response_due,topic,issues,responded_on,status
+RFE-0917-1,IM-0917,TST2690000917,2026-08-20,2026-11-12,Specialty occupation: duties and degree requirement,Job duties too general; show degree is normally required for the role,2026-11-03,responded
+RFE-0958-1,IM-0958,TST2690000958,2026-11-03,2027-01-29,O-1A criteria: original contributions of major significance,Show independent evidence that the research was widely adopted; letters are from collaborators only,,open

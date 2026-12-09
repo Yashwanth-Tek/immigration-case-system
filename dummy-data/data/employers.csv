@@ -1,0 +1,6 @@
+employer_id,name,fein,naics,address,city,state,zip,phone,domain,signatory,signatory_title,employees
+E01,Brightline Labs (example),00-4810231,541511,"400 Example Avenue, Suite 210",Austin,TX,78701,(512) 555-0110,brightline.example.com,Rachel Owens,"VP, People Operations",240
+E02,Harborpoint Analytics,00-5520917,541512,"18 Sample Wharf Road, Floor 6",Boston,MA,02210,(617) 555-0120,harborpoint.example.com,Michael Grant,Chief Operating Officer,410
+E03,Copperleaf Robotics,00-6631408,333249,2100 Mock Street,Pittsburgh,PA,15222,(412) 555-0130,copperleaf.example.com,Laura Chen,Director of Human Resources,180
+E04,Tallgrass Software,00-7742655,541511,905 Fictional Boulevard,Kansas City,MO,64105,(816) 555-0150,tallgrass.example.com,Brian Walsh,Head of Talent,95
+E05,Meridian Biotech,00-8853372,541714,"3300 Demo Drive, Building C",San Diego,CA,92121,(858) 555-0160,meridian.example.com,Susan Patel,General Counsel,320
