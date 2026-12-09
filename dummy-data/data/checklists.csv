@@ -1,0 +1,25 @@
+visa_type,form,visa_label,doc_type,label,uploaded_by,rule
+H1B_NEW,I-129,H-1B new petition (change of status),passport,Passport bio page,applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),i94,I-94 arrival record,applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),degree,Degree certificate,applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),resume,Resume / CV,applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),paystub,Recent pay stub,applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),prior_i797,Prior USCIS approval notice (I-797),applicant,required
+H1B_NEW,I-129,H-1B new petition (change of status),offer_letter,Offer letter,employer,required
+H1B_NEW,I-129,H-1B new petition (change of status),employment_letter,Employment verification / support letter,employer,required
+H1B_EXT,I-129,H-1B extension (same employer),passport,Passport bio page,applicant,required
+H1B_EXT,I-129,H-1B extension (same employer),i94,I-94 arrival record,applicant,required
+H1B_EXT,I-129,H-1B extension (same employer),prior_i797,Prior USCIS approval notice (I-797),applicant,required
+H1B_EXT,I-129,H-1B extension (same employer),paystub,Recent pay stub,applicant,required
+H1B_EXT,I-129,H-1B extension (same employer),employment_letter,Employment verification / support letter,employer,required
+L1A,I-129,L-1A intracompany transferee (manager),passport,Passport bio page,applicant,required
+L1A,I-129,L-1A intracompany transferee (manager),resume,Resume / CV,applicant,required
+L1A,I-129,L-1A intracompany transferee (manager),degree,Degree certificate,applicant,required
+L1A,I-129,L-1A intracompany transferee (manager),employment_letter,Employment verification / support letter,employer,required
+L1A,I-129,L-1A intracompany transferee (manager),offer_letter,Offer letter,employer,required
+O1A,I-129,O-1A extraordinary ability,passport,Passport bio page,applicant,required
+O1A,I-129,O-1A extraordinary ability,i94,I-94 arrival record,applicant,if_in_us
+O1A,I-129,O-1A extraordinary ability,resume,Resume / CV,applicant,required
+O1A,I-129,O-1A extraordinary ability,degree,Degree certificate,applicant,required
+O1A,I-129,O-1A extraordinary ability,recommendation_letter,Expert recommendation letter,employer,required_x2
+O1A,I-129,O-1A extraordinary ability,offer_letter,Offer letter,employer,required

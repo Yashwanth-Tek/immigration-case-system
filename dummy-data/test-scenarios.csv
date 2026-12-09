@@ -1,0 +1,31 @@
+id,area,case_id,what_to_test,expected_result
+T01,Intake,IM-1039,Checklist with missing documents,Case shows 6 of 8; degree and pay stub listed as missing; reminder goes to the applicant; case cannot move to stage 2
+T02,Intake,IM-1044,Expired passport uploaded,Passport goes to review: expired 2026-09-30; applicant is asked for the renewed passport
+T03,Intake,IM-1046,Unreadable passport photo,Passport photo is rejected as too blurry; applicant is asked to upload it again
+T04,Classification,IM-1046,Wrong document in the passport slot,The driving licence is classified as unknown (not a passport) and rejected
+T05,Intake,IM-1045,Brand-new case,0 of 8 documents; invitations sent to applicant and employer; nothing in AI or review queues
+T06,Cross-check,IM-1041,Degree in a former name,"name_passport_vs_degree fails (Meilin Wu vs CHEN, MEILIN); paralegal asks for a name-change document"
+T07,Cross-check,IM-1040,Passport expires soon,"passport_valid_6_months_past_start fails: passport ends 2027-04-30, start 2027-02-01"
+T08,Extraction,IM-1033,Day and month swapped in the AI draft,dob_draft_vs_passport fails (1994-12-04 vs 1994-04-12); applicant's 'changes requested' sends the case back to stage 2
+T09,Deadlines,IM-1030,Status ends soon,"Warning: I-94 admit-until 2027-01-15, the extension must be filed before then"
+T10,Deadlines,IM-0973,Extension pending after I-94 date,"No out-of-status alarm: extension was filed on time (240-day rule), so only a warning on the draft"
+T11,Queues,IM-1042,Attorney sign-off pending,Shows in the attorney queue for U02; paralegal and applicant reviews already approved
+T12,Queues,IM-1024,Case on hold,Hidden from active queues and reminders; still listed under On hold
+T13,Signing,IM-1043,Waiting on the employer,Envelope ENV-1043-1 is 'sent'; reminder goes to the Brightline signatory (U-E01)
+T14,Signing,IM-1027,Waiting on the applicant,Envelope ENV-1027-2 is 'sent'; reminder goes to the applicant (U-A12)
+T15,Filing,IM-1018,Signed and ready to file,Shows in the paralegal filing queue
+T16,Filing,IM-1021,Applicant abroad,Requested action is consular notification; no I-94 slot on the checklist
+T17,Filing,IM-1036,Filed and waiting for receipt,Stage 6 with no receipt number; paralegal is reminded to upload the receipt notice
+T18,Extraction,IM-1012,Read the receipt notice,Receipt number TST2690001012 and received date 2026-12-06 are read from the notice; USCIS tracking starts
+T19,USCIS,IM-0988,Premium processing clock,Receipt 2026-11-22; decision due 15 business days later (2026-12-14)
+T20,RFE,IM-0958,Open RFE,RFE loop open; response due 2027-01-29; reminders before the due date
+T21,RFE,IM-0958,Weak evidence,"recommendation-1 is from a collaborator (relationship = collaborator), the issue the RFE raises"
+T22,Import,IM-0917,Imported case mid-RFE,Joins at stage 7 with the RFE already answered (responded 2026-11-03)
+T23,Import,IM-0899,Imported approved case,Joins at stage 8; validity 2025-10-01 to 2028-09-30 read from the approval notice
+T24,Decision,IM-0934,Approval,Stage 8 approved; validity 2026-11-17 to 2029-11-16 read from the notice; applicant gets the approved email
+T25,Decision,IM-0941,Denial,Stage 8 denied; motion deadline 2026-12-27 (33 days); attorney decides next step
+T26,Classification,(none),Strays in the inbox,Utility bill and blank page are classified unknown and sent to review
+T27,RBAC,IM-1042,Applicant sees only their own case,Applicant U-A19 can open IM-1042 only
+T28,RBAC,(E01),Employer sees only its own cases,Signatory U-E01 sees 7 cases: IM-0934 IM-0973 IM-1033 IM-1036 IM-1039 IM-1042 IM-1043
+T29,RBAC,(staff),Staff case lists,Paralegals U04 and U05 have 12 cases each; attorneys U02 13 and U03 11; firm admin U01 sees all 24
+T30,Extraction,(all passports),Passport MRZ,"MRZ check digits are valid; MRZ name, number, birth date and expiry match the printed fields"

@@ -1,0 +1,1261 @@
+[
+  {
+    "case_id": "IM-0934",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-07-22",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Gomez",
+      "beneficiary_given_name": "Ana",
+      "beneficiary_middle_name": "Lucia",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1996-02-14",
+      "sex": "F",
+      "city_of_birth": "Medellin",
+      "country_of_birth": "Colombia",
+      "country_of_citizenship": "Colombia",
+      "passport_number": "C1318500",
+      "passport_country": "Colombia",
+      "passport_expiry_date": "2029-10-12",
+      "i94_number": "99998310065",
+      "last_arrival_date": "2025-11-24",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "2680 Test Street, Apt 34",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 128000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2026-10-01",
+      "requested_end": "2029-09-30"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-10-12; requested start 2026-10-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$128,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-0941",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-07-27",
+    "fields": {
+      "petitioner_name": "Tallgrass Software",
+      "petitioner_fein": "00-7742655",
+      "petitioner_address": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 95,
+      "signatory_name": "Brian Walsh",
+      "signatory_title": "Head of Talent",
+      "classification": "L-1A",
+      "basis": "new_employment",
+      "requested_action": "consular_notification",
+      "beneficiary_family_name": "Kovalenko",
+      "beneficiary_given_name": "Oleksandr",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1985-07-30",
+      "sex": "M",
+      "city_of_birth": "Kharkiv",
+      "country_of_birth": "Ukraine",
+      "country_of_citizenship": "Ukraine",
+      "passport_number": "U4258568",
+      "passport_country": "Ukraine",
+      "passport_expiry_date": "2029-01-01",
+      "i94_number": "",
+      "last_arrival_date": "",
+      "current_status": "",
+      "status_expires": "",
+      "us_address": "",
+      "job_title": "Engineering Manager",
+      "soc_code": "11-9041",
+      "annual_wage": 175000,
+      "worksite": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "requested_start": "2026-10-01",
+      "requested_end": "2029-09-30"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-01-01; requested start 2026-10-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$175,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-0958",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-09-17",
+    "fields": {
+      "petitioner_name": "Meridian Biotech",
+      "petitioner_fein": "00-8853372",
+      "petitioner_address": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "petitioner_naics": "541714",
+      "petitioner_employees": 320,
+      "signatory_name": "Susan Patel",
+      "signatory_title": "General Counsel",
+      "classification": "O-1A",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Nwosu",
+      "beneficiary_given_name": "Amara",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1988-09-12",
+      "sex": "F",
+      "city_of_birth": "Enugu",
+      "country_of_birth": "Nigeria",
+      "country_of_citizenship": "Nigeria",
+      "passport_number": "N1075357",
+      "passport_country": "Nigeria",
+      "passport_expiry_date": "2030-04-19",
+      "i94_number": "99931696501",
+      "last_arrival_date": "2022-08-11",
+      "current_status": "J-1",
+      "status_expires": "D/S",
+      "us_address": "7317 Test Lane, Apt 34",
+      "job_title": "Research Scientist",
+      "soc_code": "19-1042",
+      "annual_wage": 125000,
+      "worksite": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "requested_start": "2027-01-26",
+      "requested_end": "2030-01-25"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2030-04-19; requested start 2027-01-26"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$125,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-0973",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-10-16",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "continuation_same_employer",
+      "requested_action": "extension",
+      "beneficiary_family_name": "Park",
+      "beneficiary_given_name": "Hyun-woo",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1991-03-08",
+      "sex": "M",
+      "city_of_birth": "Busan",
+      "country_of_birth": "Republic of Korea",
+      "country_of_citizenship": "Republic of Korea",
+      "passport_number": "K6627123",
+      "passport_country": "Republic of Korea",
+      "passport_expiry_date": "2030-11-09",
+      "i94_number": "99912851195",
+      "last_arrival_date": "2025-01-22",
+      "current_status": "H-1B",
+      "status_expires": "2026-11-20",
+      "us_address": "1492 Mock Avenue, Apt 27",
+      "job_title": "Senior Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 162000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2027-02-23",
+      "requested_end": "2030-02-22"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "warn",
+        "detail": "I-94 admit-until 2026-11-20: file before this date"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2030-11-09; requested start 2027-02-23"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-0988",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-13",
+    "fields": {
+      "petitioner_name": "Harborpoint Analytics",
+      "petitioner_fein": "00-5520917",
+      "petitioner_address": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "petitioner_naics": "541512",
+      "petitioner_employees": 410,
+      "signatory_name": "Michael Grant",
+      "signatory_title": "Chief Operating Officer",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Benali",
+      "beneficiary_given_name": "Fatima",
+      "beneficiary_middle_name": "Zahra",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1997-12-01",
+      "sex": "F",
+      "city_of_birth": "Rabat",
+      "country_of_birth": "Morocco",
+      "country_of_citizenship": "Morocco",
+      "passport_number": "M1032576",
+      "passport_country": "Morocco",
+      "passport_expiry_date": "2029-12-08",
+      "i94_number": "99918575865",
+      "last_arrival_date": "2024-04-17",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "4835 Sample Street, Apt 37",
+      "job_title": "Data Analyst",
+      "soc_code": "15-2051",
+      "annual_wage": 98000,
+      "worksite": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "requested_start": "2027-03-21",
+      "requested_end": "2030-03-20"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-12-08; requested start 2027-03-21"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$98,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1012",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-18",
+    "fields": {
+      "petitioner_name": "Tallgrass Software",
+      "petitioner_fein": "00-7742655",
+      "petitioner_address": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 95,
+      "signatory_name": "Brian Walsh",
+      "signatory_title": "Head of Talent",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Nguyen",
+      "beneficiary_given_name": "Lan",
+      "beneficiary_middle_name": "Thi",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1995-06-19",
+      "sex": "F",
+      "city_of_birth": "Da Nang",
+      "country_of_birth": "Viet Nam",
+      "country_of_citizenship": "Viet Nam",
+      "passport_number": "V7158225",
+      "passport_country": "Viet Nam",
+      "passport_expiry_date": "2029-07-03",
+      "i94_number": "99940314107",
+      "last_arrival_date": "2024-07-03",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "376 Sample Lane, Apt 14",
+      "job_title": "QA Engineer",
+      "soc_code": "15-1253",
+      "annual_wage": 92000,
+      "worksite": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "requested_start": "2027-04-04",
+      "requested_end": "2030-04-03"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-07-03; requested start 2027-04-04"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$92,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1018",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-23",
+    "fields": {
+      "petitioner_name": "Copperleaf Robotics",
+      "petitioner_fein": "00-6631408",
+      "petitioner_address": "2100 Mock Street, Pittsburgh, PA 15222",
+      "petitioner_naics": "333249",
+      "petitioner_employees": 180,
+      "signatory_name": "Laura Chen",
+      "signatory_title": "Director of Human Resources",
+      "classification": "H-1B",
+      "basis": "continuation_same_employer",
+      "requested_action": "extension",
+      "beneficiary_family_name": "Mehta",
+      "beneficiary_given_name": "Arjun",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1989-01-25",
+      "sex": "M",
+      "city_of_birth": "Pune",
+      "country_of_birth": "India",
+      "country_of_citizenship": "India",
+      "passport_number": "I1295393",
+      "passport_country": "India",
+      "passport_expiry_date": "2029-08-12",
+      "i94_number": "99958996154",
+      "last_arrival_date": "2025-07-03",
+      "current_status": "H-1B",
+      "status_expires": "2027-03-31",
+      "us_address": "9377 Example Avenue, Apt 22",
+      "job_title": "Controls Engineer",
+      "soc_code": "17-2199",
+      "annual_wage": 121000,
+      "worksite": "2100 Mock Street, Pittsburgh, PA 15222",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until 2027-03-31"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-08-12; requested start 2027-02-01"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1021",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-29",
+    "fields": {
+      "petitioner_name": "Meridian Biotech",
+      "petitioner_fein": "00-8853372",
+      "petitioner_address": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "petitioner_naics": "541714",
+      "petitioner_employees": 320,
+      "signatory_name": "Susan Patel",
+      "signatory_title": "General Counsel",
+      "classification": "O-1A",
+      "basis": "new_employment",
+      "requested_action": "consular_notification",
+      "beneficiary_family_name": "Petrova",
+      "beneficiary_given_name": "Elena",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1987-10-17",
+      "sex": "F",
+      "city_of_birth": "Plovdiv",
+      "country_of_birth": "Bulgaria",
+      "country_of_citizenship": "Bulgaria",
+      "passport_number": "B9227750",
+      "passport_country": "Bulgaria",
+      "passport_expiry_date": "2029-05-10",
+      "i94_number": "",
+      "last_arrival_date": "",
+      "current_status": "",
+      "status_expires": "",
+      "us_address": "",
+      "job_title": "Bioinformatics Scientist",
+      "soc_code": "19-1029",
+      "annual_wage": 112000,
+      "worksite": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-05-10; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$112,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1024",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-24",
+    "fields": {
+      "petitioner_name": "Tallgrass Software",
+      "petitioner_fein": "00-7742655",
+      "petitioner_address": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 95,
+      "signatory_name": "Brian Walsh",
+      "signatory_title": "Head of Talent",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Herrera",
+      "beneficiary_given_name": "Tomas",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1994-08-09",
+      "sex": "M",
+      "city_of_birth": "Guadalajara",
+      "country_of_birth": "Mexico",
+      "country_of_citizenship": "Mexico",
+      "passport_number": "M4749525",
+      "passport_country": "Mexico",
+      "passport_expiry_date": "2029-07-24",
+      "i94_number": "99970984435",
+      "last_arrival_date": "2022-03-08",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "1755 Sample Street, Apt 30",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 105000,
+      "worksite": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-07-24; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$105,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1027",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-29",
+    "fields": {
+      "petitioner_name": "Copperleaf Robotics",
+      "petitioner_fein": "00-6631408",
+      "petitioner_address": "2100 Mock Street, Pittsburgh, PA 15222",
+      "petitioner_naics": "333249",
+      "petitioner_employees": 180,
+      "signatory_name": "Laura Chen",
+      "signatory_title": "Director of Human Resources",
+      "classification": "L-1A",
+      "basis": "new_employment",
+      "requested_action": "consular_notification",
+      "beneficiary_family_name": "Zhang",
+      "beneficiary_given_name": "Wei",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1986-04-03",
+      "sex": "M",
+      "city_of_birth": "Chengdu",
+      "country_of_birth": "China",
+      "country_of_citizenship": "China",
+      "passport_number": "C3009643",
+      "passport_country": "China",
+      "passport_expiry_date": "2032-03-21",
+      "i94_number": "",
+      "last_arrival_date": "",
+      "current_status": "",
+      "status_expires": "",
+      "us_address": "",
+      "job_title": "Engineering Manager",
+      "soc_code": "11-9041",
+      "annual_wage": 168000,
+      "worksite": "2100 Mock Street, Pittsburgh, PA 15222",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2032-03-21; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$168,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1030",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-05",
+    "fields": {
+      "petitioner_name": "Harborpoint Analytics",
+      "petitioner_fein": "00-5520917",
+      "petitioner_address": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "petitioner_naics": "541512",
+      "petitioner_employees": 410,
+      "signatory_name": "Michael Grant",
+      "signatory_title": "Chief Operating Officer",
+      "classification": "H-1B",
+      "basis": "continuation_same_employer",
+      "requested_action": "extension",
+      "beneficiary_family_name": "Haile",
+      "beneficiary_given_name": "Sara",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1992-02-27",
+      "sex": "F",
+      "city_of_birth": "Addis Ababa",
+      "country_of_birth": "Ethiopia",
+      "country_of_citizenship": "Ethiopia",
+      "passport_number": "E2009810",
+      "passport_country": "Ethiopia",
+      "passport_expiry_date": "2030-08-16",
+      "i94_number": "99910861717",
+      "last_arrival_date": "2024-01-16",
+      "current_status": "H-1B",
+      "status_expires": "2027-01-15",
+      "us_address": "2245 Mock Court, Apt 8",
+      "job_title": "Data Scientist",
+      "soc_code": "15-2051",
+      "annual_wage": 139000,
+      "worksite": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "warn",
+        "detail": "I-94 admit-until 2027-01-15: file before this date"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2030-08-16; requested start 2027-02-01"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1033",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-05",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Farouk",
+      "beneficiary_given_name": "Omar",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1994-12-04",
+      "sex": "M",
+      "city_of_birth": "Alexandria",
+      "country_of_birth": "Egypt",
+      "country_of_citizenship": "Egypt",
+      "passport_number": "E1045147",
+      "passport_country": "Egypt",
+      "passport_expiry_date": "2032-07-06",
+      "i94_number": "99928850938",
+      "last_arrival_date": "2022-05-28",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "5083 Sample Lane, Apt 12",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 126000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "fail",
+        "detail": "Draft 1994-12-04 vs passport 1994-04-12"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2032-07-06; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$126,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1036",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-11-20",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Haddad",
+      "beneficiary_given_name": "Rami",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1995-11-30",
+      "sex": "M",
+      "city_of_birth": "Beirut",
+      "country_of_birth": "Lebanon",
+      "country_of_citizenship": "Lebanon",
+      "passport_number": "L5173089",
+      "passport_country": "Lebanon",
+      "passport_expiry_date": "2032-10-20",
+      "i94_number": "99910632834",
+      "last_arrival_date": "2022-01-05",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "3593 Mock Avenue, Apt 1",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 128000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2027-04-03",
+      "requested_end": "2030-04-02"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2032-10-20; requested start 2027-04-03"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$128,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1040",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-07",
+    "fields": {
+      "petitioner_name": "Meridian Biotech",
+      "petitioner_fein": "00-8853372",
+      "petitioner_address": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "petitioner_naics": "541714",
+      "petitioner_employees": 320,
+      "signatory_name": "Susan Patel",
+      "signatory_title": "General Counsel",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Verma",
+      "beneficiary_given_name": "Rahul",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1996-07-22",
+      "sex": "M",
+      "city_of_birth": "Jaipur",
+      "country_of_birth": "India",
+      "country_of_citizenship": "India",
+      "passport_number": "I3457696",
+      "passport_country": "India",
+      "passport_expiry_date": "2027-04-30",
+      "i94_number": "99910557370",
+      "last_arrival_date": "2025-03-19",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "8025 Test Lane, Apt 25",
+      "job_title": "Bioinformatics Scientist",
+      "soc_code": "19-1029",
+      "annual_wage": 112000,
+      "worksite": "3300 Demo Drive, Building C, San Diego, CA 92121",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "fail",
+        "detail": "Passport expires 2027-04-30; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$112,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1041",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-06",
+    "fields": {
+      "petitioner_name": "Harborpoint Analytics",
+      "petitioner_fein": "00-5520917",
+      "petitioner_address": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "petitioner_naics": "541512",
+      "petitioner_employees": 410,
+      "signatory_name": "Michael Grant",
+      "signatory_title": "Chief Operating Officer",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Chen",
+      "beneficiary_given_name": "Meilin",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "Meilin Wu",
+      "date_of_birth": "1995-09-09",
+      "sex": "F",
+      "city_of_birth": "Taichung",
+      "country_of_birth": "Taiwan",
+      "country_of_citizenship": "Taiwan",
+      "passport_number": "T5484570",
+      "passport_country": "Taiwan",
+      "passport_expiry_date": "2030-11-04",
+      "i94_number": "99929043332",
+      "last_arrival_date": "2024-04-27",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "4187 Example Lane, Apt 36",
+      "job_title": "Data Analyst",
+      "soc_code": "15-2051",
+      "annual_wage": 99000,
+      "worksite": "18 Sample Wharf Road, Floor 6, Boston, MA 02210",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "fail",
+        "detail": "Degree shows former name Meilin Wu; needs a name-change document"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2030-11-04; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$99,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1042",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-03",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Sharma",
+      "beneficiary_given_name": "Priya",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1997-01-11",
+      "sex": "F",
+      "city_of_birth": "Hyderabad",
+      "country_of_birth": "India",
+      "country_of_citizenship": "India",
+      "passport_number": "I3152540",
+      "passport_country": "India",
+      "passport_expiry_date": "2030-11-12",
+      "i94_number": "99982866383",
+      "last_arrival_date": "2025-10-03",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "7005 Sample Street, Apt 7",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 128000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2030-11-12; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$128,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1043",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-02",
+    "fields": {
+      "petitioner_name": "Brightline Labs (example)",
+      "petitioner_fein": "00-4810231",
+      "petitioner_address": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 240,
+      "signatory_name": "Rachel Owens",
+      "signatory_title": "VP, People Operations",
+      "classification": "H-1B",
+      "basis": "new_employment",
+      "requested_action": "change_of_status",
+      "beneficiary_family_name": "Okafor",
+      "beneficiary_given_name": "David",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1993-12-04",
+      "sex": "M",
+      "city_of_birth": "Lagos",
+      "country_of_birth": "Nigeria",
+      "country_of_citizenship": "Nigeria",
+      "passport_number": "N8665162",
+      "passport_country": "Nigeria",
+      "passport_expiry_date": "2029-09-08",
+      "i94_number": "99920062317",
+      "last_arrival_date": "2023-12-23",
+      "current_status": "F-1",
+      "status_expires": "D/S",
+      "us_address": "6516 Demo Court, Apt 39",
+      "job_title": "Software Engineer",
+      "soc_code": "15-1252",
+      "annual_wage": 130000,
+      "worksite": "400 Example Avenue, Suite 210, Austin, TX 78701",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_number_passport_vs_i94",
+        "result": "pass",
+        "detail": "Numbers match"
+      },
+      {
+        "check": "status_valid_on_filing",
+        "result": "pass",
+        "detail": "I-94 admit-until D/S"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2029-09-08; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$130,000 on both"
+      }
+    ]
+  },
+  {
+    "case_id": "IM-1047",
+    "form": "I-129",
+    "version": 1,
+    "generated_on": "2026-12-06",
+    "fields": {
+      "petitioner_name": "Tallgrass Software",
+      "petitioner_fein": "00-7742655",
+      "petitioner_address": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "petitioner_naics": "541511",
+      "petitioner_employees": 95,
+      "signatory_name": "Brian Walsh",
+      "signatory_title": "Head of Talent",
+      "classification": "L-1A",
+      "basis": "new_employment",
+      "requested_action": "consular_notification",
+      "beneficiary_family_name": "Mensah",
+      "beneficiary_given_name": "Kwame",
+      "beneficiary_middle_name": "",
+      "beneficiary_former_name": "",
+      "date_of_birth": "1984-06-14",
+      "sex": "M",
+      "city_of_birth": "Kumasi",
+      "country_of_birth": "Ghana",
+      "country_of_citizenship": "Ghana",
+      "passport_number": "G1618556",
+      "passport_country": "Ghana",
+      "passport_expiry_date": "2031-03-14",
+      "i94_number": "",
+      "last_arrival_date": "",
+      "current_status": "",
+      "status_expires": "",
+      "us_address": "",
+      "job_title": "Engineering Manager",
+      "soc_code": "11-9041",
+      "annual_wage": 172000,
+      "worksite": "905 Fictional Boulevard, Kansas City, MO 64105",
+      "requested_start": "2027-02-01",
+      "requested_end": "2030-01-31"
+    },
+    "cross_checks": [
+      {
+        "check": "name_passport_vs_degree",
+        "result": "pass",
+        "detail": "Names match"
+      },
+      {
+        "check": "dob_draft_vs_passport",
+        "result": "pass",
+        "detail": "Dates match"
+      },
+      {
+        "check": "passport_valid_6_months_past_start",
+        "result": "pass",
+        "detail": "Passport expires 2031-03-14; requested start 2027-02-01"
+      },
+      {
+        "check": "wage_offer_vs_draft",
+        "result": "pass",
+        "detail": "$172,000 on both"
+      }
+    ]
+  }
+]

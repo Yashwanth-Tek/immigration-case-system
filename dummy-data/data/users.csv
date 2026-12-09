@@ -1,0 +1,35 @@
+user_id,name,email,role,cognito_group,title,employer_id,applicant_id
+U01,Grace Lin,grace.lin@northgate.example.com,firm_admin,firm_admin,Firm admin,,
+U02,Daniel Brooks,daniel.brooks@northgate.example.com,attorney,attorney,Attorney,,
+U03,Maria Alvarez,maria.alvarez@northgate.example.com,attorney,attorney,Attorney,,
+U04,Tom Becker,tom.becker@northgate.example.com,paralegal,paralegal,Paralegal,,
+U05,Aisha Rahman,aisha.rahman@northgate.example.com,paralegal,paralegal,Paralegal,,
+U-E01,Rachel Owens,rachel.owens@brightline.example.com,employer_signatory,employer_signatory,"VP, People Operations",E01,
+U-E02,Michael Grant,michael.grant@harborpoint.example.com,employer_signatory,employer_signatory,Chief Operating Officer,E02,
+U-E03,Laura Chen,laura.chen@copperleaf.example.com,employer_signatory,employer_signatory,Director of Human Resources,E03,
+U-E04,Brian Walsh,brian.walsh@tallgrass.example.com,employer_signatory,employer_signatory,Head of Talent,E04,
+U-E05,Susan Patel,susan.patel@meridian.example.com,employer_signatory,employer_signatory,General Counsel,E05,
+U-A01,Mateus Silva,mateus.silva@mail.example.com,applicant,applicant,Applicant,,A01
+U-A02,Kenji Tanaka,kenji.tanaka@mail.example.com,applicant,applicant,Applicant,,A02
+U-A03,Ana Gomez,ana.gomez@mail.example.com,applicant,applicant,Applicant,,A03
+U-A04,Oleksandr Kovalenko,oleksandr.kovalenko@mail.example.com,applicant,applicant,Applicant,,A04
+U-A05,Amara Nwosu,amara.nwosu@mail.example.com,applicant,applicant,Applicant,,A05
+U-A06,Hyun-woo Park,hyunwoo.park@mail.example.com,applicant,applicant,Applicant,,A06
+U-A07,Fatima Benali,fatima.benali@mail.example.com,applicant,applicant,Applicant,,A07
+U-A08,Lan Nguyen,lan.nguyen@mail.example.com,applicant,applicant,Applicant,,A08
+U-A09,Arjun Mehta,arjun.mehta@mail.example.com,applicant,applicant,Applicant,,A09
+U-A10,Elena Petrova,elena.petrova@mail.example.com,applicant,applicant,Applicant,,A10
+U-A11,Tomas Herrera,tomas.herrera@mail.example.com,applicant,applicant,Applicant,,A11
+U-A12,Wei Zhang,wei.zhang@mail.example.com,applicant,applicant,Applicant,,A12
+U-A13,Sara Haile,sara.haile@mail.example.com,applicant,applicant,Applicant,,A13
+U-A14,Omar Farouk,omar.farouk@mail.example.com,applicant,applicant,Applicant,,A14
+U-A15,Rami Haddad,rami.haddad@mail.example.com,applicant,applicant,Applicant,,A15
+U-A16,Lucie Moreau,lucie.moreau@mail.example.com,applicant,applicant,Applicant,,A16
+U-A17,Rahul Verma,rahul.verma@mail.example.com,applicant,applicant,Applicant,,A17
+U-A18,Meilin Chen,meilin.chen@mail.example.com,applicant,applicant,Applicant,,A18
+U-A19,Priya Sharma,priya.sharma@mail.example.com,applicant,applicant,Applicant,,A19
+U-A20,David Okafor,david.okafor@mail.example.com,applicant,applicant,Applicant,,A20
+U-A21,Juan Ortiz,juan.ortiz@mail.example.com,applicant,applicant,Applicant,,A21
+U-A22,Aylin Demir,aylin.demir@mail.example.com,applicant,applicant,Applicant,,A22
+U-A23,Bishal Thapa,bishal.thapa@mail.example.com,applicant,applicant,Applicant,,A23
+U-A24,Kwame Mensah,kwame.mensah@mail.example.com,applicant,applicant,Applicant,,A24
