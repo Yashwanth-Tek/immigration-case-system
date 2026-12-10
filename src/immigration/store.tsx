@@ -2,7 +2,23 @@
  * Reset puts the sample data back. Nothing leaves the browser. */
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { type Case, seedState, type State, TODAY, type User, USERS, userById } from "./data";
+import { applyAddEmployer, applyAddPerson, applyReassign, applyTemplate, type EmployerInput, type PersonInput, type TemplateLine } from "./admin";
+import { type Case, seedState, type State, syncAdded, TODAY, type User, USERS, userById, type VisaType } from "./data";
+import { applyReview, applyUpload, canUploadTo } from "./docs";
+import {
+  applyEvidence,
+  applyFiling,
+  applyImport,
+  applyRfeSent,
+  applySign,
+  canImport,
+  type EvidenceChange,
+  type FilingInput,
+  type ImportInput,
+  type RfeSent,
+} from "./filing";
+import { clearFiles, saveFile, uploadProblem } from "./files";
+import { applyApplicantAnswer, applyApproveStep1, applyAttorneyDecision, applyFillForms, applyOverride, applySaveDraft } from "./review";
 import { applyNewCase, canCreateCase, type NewCaseInput, nextCaseId } from "./newCase";
 import { canLogUscis, canSetHold } from "./rules";
 import { applyUscisUpdate, problems, statusesFor, type UscisUpdate } from "./uscis";
@@ -12,8 +28,7 @@ const USER_KEY = "immigration-working-as";
 /** Who the app opens as the first time: an attorney, since they see the most of the workflow. */
 const DEFAULT_USER = "U02";
 
-/** Staff the "Working as" switch offers in Phase 1. Applicants and employer signatories get their own pages later. */
-export const STAFF: User[] = USERS.filter((u) => u.role === "firm_admin" || u.role === "attorney" || u.role === "paralegal");
+export type UploadResult = { ok: true; docId: string } | { ok: false; problem: string };
 
 type Store = {
   state: State;
@@ -26,12 +41,40 @@ type Store = {
   logUscis: (caseId: string, update: UscisUpdate) => boolean;
   /** Opens a new case at stage 1 with its checklist. Returns the new case id, or null if it couldn't be created. */
   createCase: (input: NewCaseInput) => string | null;
+  /** Uploads a file to a checklist line for the applicant or employer. Resolves to the new document's id, or the problem. */
+  uploadDoc: (caseId: string, slot: string, file: File) => Promise<UploadResult>;
+  /** Accepts a document, or rejects it with a reason. */
+  reviewDoc: (caseId: string, docId: string, accept: boolean, reason: string) => boolean;
+  /** Stages 2 to 4: fill the I-129, edit it, override a failed check, and the three review steps. */
+  fillForms: (caseId: string) => boolean;
+  saveDraft: (caseId: string, edited: Record<string, string>) => boolean;
+  overrideCheck: (caseId: string, check: string, note: string) => boolean;
+  approveStep1: (caseId: string) => boolean;
+  recordApplicant: (caseId: string, confirmed: boolean, comment: string, channel: string) => boolean;
+  attorneyDecision: (caseId: string, approve: boolean, comment: string) => boolean;
+  /** Phase 4: signing (by the signer, or a signed copy recorded by the firm), filing, the RFE response, importing. */
+  sign: (caseId: string, envelopeId: string, signature: string) => boolean;
+  file: (caseId: string, filing: FilingInput) => boolean;
+  rfeEvidence: (caseId: string, rfeId: string, change: EvidenceChange) => boolean;
+  rfeSent: (caseId: string, rfeId: string, sent: RfeSent) => boolean;
+  importCase: (input: ImportInput) => string | null;
+  /** Phase 6, the firm admin: checklists, people, employers, who works on a case. */
+  saveTemplate: (visa: VisaType, lines: TemplateLine[]) => boolean;
+  addPerson: (person: PersonInput) => boolean;
+  addEmployer: (employer: EmployerInput) => boolean;
+  reassign: (caseId: string, role: "attorney" | "paralegal", userId: string) => boolean;
   reset: () => void;
 };
 
 const StoreContext = createContext<Store | null>(null);
 
 function load(): { state: State; available: boolean } {
+  const loaded = readSaved();
+  syncAdded(loaded.state);
+  return loaded;
+}
+
+function readSaved(): { state: State; available: boolean } {
   let saved: string | null;
   try {
     saved = localStorage.getItem(STATE_KEY);
@@ -61,7 +104,7 @@ function loadUser(): User {
   } catch {
     // The role can still be switched for the current page.
   }
-  return STAFF.find((u) => u.user_id === id) ?? userById(DEFAULT_USER)!;
+  return USERS.find((u) => u.user_id === id) ?? userById(DEFAULT_USER)!;
 }
 
 /** The time now, on a sample date (the sample's "today" by default): events added here sort after the sample's own. */
@@ -94,6 +137,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const save = useCallback((change: (s: State) => State) => {
     const next = change(current.current);
     if (next === current.current) return false;
+    syncAdded(next);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(next));
       setStorageAvailable(true);
@@ -106,7 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setMe = useCallback((userId: string) => {
-    const user = STAFF.find((u) => u.user_id === userId);
+    const user = USERS.find((u) => u.user_id === userId);
     if (!user) return;
     try {
       localStorage.setItem(USER_KEY, userId);
@@ -163,7 +207,65 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [save, me],
   );
 
+  const uploadDoc = useCallback(
+    async (caseId: string, slotKey: string, file: File): Promise<UploadResult> => {
+      const problem = uploadProblem(file);
+      if (problem) return { ok: false, problem };
+      const refused: UploadResult = { ok: false, problem: "This line can't take a file right now." };
+      const c = current.current.cases.find((x) => x.case_id === caseId);
+      const slot = current.current.checklist.find((s) => s.case_id === caseId && s.slot === slotKey);
+      if (!c || !slot || !canUploadTo(c, slot, me)) return refused;
+      const docId = `DOC-L${Date.now()}`;
+      try {
+        await saveFile(docId, file);
+      } catch {
+        return { ok: false, problem: "The browser couldn't store the file. Try a smaller one." };
+      }
+      return save((s) => applyUpload(s, caseId, slotKey, docId, file.name, me, nowOnSampleDay())) ? { ok: true, docId } : refused;
+    },
+    [save, me],
+  );
+
+  const reviewDoc = useCallback(
+    (caseId: string, docId: string, accept: boolean, reason: string) => save((s) => applyReview(s, caseId, docId, accept, reason, me, nowOnSampleDay())),
+    [save, me],
+  );
+
+  const fillForms = useCallback((caseId: string) => save((s) => applyFillForms(s, caseId, me, nowOnSampleDay())), [save, me]);
+  const saveDraft = useCallback((caseId: string, edited: Record<string, string>) => save((s) => applySaveDraft(s, caseId, edited, me, nowOnSampleDay())), [save, me]);
+  const overrideCheck = useCallback((caseId: string, check: string, note: string) => save((s) => applyOverride(s, caseId, check, note, me, nowOnSampleDay())), [save, me]);
+  const approveStep1 = useCallback((caseId: string) => save((s) => applyApproveStep1(s, caseId, me, nowOnSampleDay())), [save, me]);
+  const recordApplicant = useCallback(
+    (caseId: string, confirmed: boolean, comment: string, channel: string) => save((s) => applyApplicantAnswer(s, caseId, confirmed, comment, channel, me, nowOnSampleDay())),
+    [save, me],
+  );
+  const attorneyDecision = useCallback(
+    (caseId: string, approve: boolean, comment: string) => save((s) => applyAttorneyDecision(s, caseId, approve, comment, me, nowOnSampleDay())),
+    [save, me],
+  );
+
+  const sign = useCallback((caseId: string, envelopeId: string, signature: string) => save((s) => applySign(s, caseId, envelopeId, signature, me, nowOnSampleDay())), [save, me]);
+  const file = useCallback((caseId: string, filing: FilingInput) => save((s) => applyFiling(s, caseId, filing, me, nowOnSampleDay())), [save, me]);
+  const rfeEvidence = useCallback((caseId: string, rfeId: string, change: EvidenceChange) => save((s) => applyEvidence(s, caseId, rfeId, change, me)), [save, me]);
+  const rfeSent = useCallback((caseId: string, rfeId: string, sent: RfeSent) => save((s) => applyRfeSent(s, caseId, rfeId, sent, me, nowOnSampleDay())), [save, me]);
+  const importCase = useCallback(
+    (input: ImportInput) => {
+      if (!canImport(me)) return null;
+      const caseId = nextCaseId(current.current);
+      return save((s) => applyImport(s, input, caseId, me, nowOnSampleDay())) ? caseId : null;
+    },
+    [save, me],
+  );
+  const saveTemplate = useCallback((visa: VisaType, lines: TemplateLine[]) => save((s) => applyTemplate(s, visa, lines, me)), [save, me]);
+  const addPerson = useCallback((person: PersonInput) => save((s) => applyAddPerson(s, person, me)), [save, me]);
+  const addEmployer = useCallback((employer: EmployerInput) => save((s) => applyAddEmployer(s, employer, me)), [save, me]);
+  const reassign = useCallback(
+    (caseId: string, role: "attorney" | "paralegal", userId: string) => save((s) => applyReassign(s, caseId, role, userId, me, nowOnSampleDay())),
+    [save, me],
+  );
+
   const reset = useCallback(() => {
+    clearFiles().catch(() => undefined);
     try {
       localStorage.removeItem(STATE_KEY);
       setStorageAvailable(true);
@@ -171,12 +273,67 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setStorageAvailable(false);
     }
     current.current = seedState();
+    syncAdded(current.current);
     setState(current.current);
+    // Someone added in this browser is gone after a reset: go back to the default person.
+    setMeState((u) => userById(u.user_id) ?? userById(DEFAULT_USER)!);
   }, []);
 
   const value = useMemo(
-    () => ({ state, me, storageAvailable, setMe, setHold, logUscis, createCase, reset }),
-    [state, me, storageAvailable, setMe, setHold, logUscis, createCase, reset],
+    () => ({
+      state,
+      me,
+      storageAvailable,
+      setMe,
+      setHold,
+      logUscis,
+      createCase,
+      uploadDoc,
+      reviewDoc,
+      fillForms,
+      saveDraft,
+      overrideCheck,
+      approveStep1,
+      recordApplicant,
+      attorneyDecision,
+      sign,
+      file,
+      rfeEvidence,
+      rfeSent,
+      importCase,
+      saveTemplate,
+      addPerson,
+      addEmployer,
+      reassign,
+      reset,
+    }),
+    [
+      state,
+      me,
+      storageAvailable,
+      setMe,
+      setHold,
+      logUscis,
+      createCase,
+      uploadDoc,
+      reviewDoc,
+      fillForms,
+      saveDraft,
+      overrideCheck,
+      approveStep1,
+      recordApplicant,
+      attorneyDecision,
+      sign,
+      file,
+      rfeEvidence,
+      rfeSent,
+      importCase,
+      saveTemplate,
+      addPerson,
+      addEmployer,
+      reassign,
+      reset,
+    ],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

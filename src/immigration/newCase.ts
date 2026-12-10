@@ -1,13 +1,6 @@
 /** Opening a new case: what the form collects, what's wrong with it, and the case, checklist and timeline entry it
- * creates. Checklists come from dummy-data/data/checklists.csv, one set per visa type. */
-import checklistsCsv from "../../dummy-data/data/checklists.csv?raw";
-
-import { parseCsv } from "./csv";
-import { type Applicant, APPLICANTS, type Case, EMPLOYERS, type Slot, type State, TODAY, type User, userById, type VisaType } from "./data";
-
-type Template = { visa_type: VisaType; form: string; visa_label: string; doc_type: string; label: string; uploaded_by: "applicant" | "employer"; rule: string };
-
-const TEMPLATES = parseCsv(checklistsCsv) as unknown as Template[];
+ * creates. Checklists come from the templates per visa type (state.templates; the admin can change them). */
+import { type Applicant, APPLICANTS, type Case, EMPLOYERS, type Slot, type State, type Template, TODAY, type User, userById, USERS, type VisaType } from "./data";
 
 export const VISA_HINTS: Record<VisaType, string> = {
   H1B_NEW: "A first H-1B with this employer, for someone in another status or outside the US",
@@ -105,9 +98,9 @@ export type ChecklistLine = Omit<Slot, "case_id" | "status">;
 
 /** The documents a case of this visa type needs. "Only if in the US" lines drop out for someone abroad, and
  * "two needed" lines become two slots. */
-export function checklistFor(visa: VisaType, inUs: boolean): ChecklistLine[] {
+export function checklistFor(visa: VisaType, inUs: boolean, templates: Template[]): ChecklistLine[] {
   const lines: ChecklistLine[] = [];
-  for (const t of TEMPLATES.filter((x) => x.visa_type === visa)) {
+  for (const t of templates.filter((x) => x.visa_type === visa)) {
     if (t.rule === "if_in_us" && !inUs) continue;
     if (t.rule === "required_x2") {
       for (const n of [1, 2]) lines.push({ slot: `${t.doc_type}_${n}`, doc_type: t.doc_type, label: `${t.label} ${n}`, uploaded_by: t.uploaded_by, rule: t.rule });
@@ -118,13 +111,13 @@ export function checklistFor(visa: VisaType, inUs: boolean): ChecklistLine[] {
   return lines;
 }
 
-function requestedAction(visa: VisaType, inUs: boolean): string {
+export function requestedAction(visa: VisaType, inUs: boolean): string {
   if (visa === "H1B_EXT") return "extension";
   return inUs ? "change_of_status" : "consular_notification";
 }
 
-function visaLabel(visa: VisaType, inUs: boolean): string {
-  const label = TEMPLATES.find((t) => t.visa_type === visa)?.visa_label ?? visa;
+export function visaLabel(visa: VisaType, inUs: boolean, templates: Template[]): string {
+  const label = templates.find((t) => t.visa_type === visa)?.visa_label ?? visa;
   return visa === "H1B_NEW" && !inUs ? "H-1B new petition (consular processing)" : label;
 }
 
@@ -142,8 +135,9 @@ function yearsBefore(date: string, years: number): string {
   return new Date(Date.UTC(y - years, m - 1, d)).toISOString().slice(0, 10);
 }
 
-/** What's wrong on one step of the form (1 employer and visa, 2 applicant, 3 team and petition). */
-export function stepProblems(step: number, input: NewCaseInput, state: State): Problems {
+/** What's wrong on one step of the form (1 employer and visa, 2 applicant, 3 team and petition). An imported case
+ * can have a start date in the past. */
+export function stepProblems(step: number, input: NewCaseInput, state: State, importing = false): Problems {
   const found: Problems = {};
   if (step === 1) {
     if (!EMPLOYERS[input.employer_id]) found.employer_id = "Pick the employer.";
@@ -179,7 +173,7 @@ export function stepProblems(step: number, input: NewCaseInput, state: State): P
     if (!Number.isInteger(wage) || wage <= 0) found.annual_wage = "Enter the yearly wage in whole dollars, e.g. 125000.";
     if (!input.worksite.trim()) found.worksite = "Enter the worksite address.";
     if (!isDate(input.requested_start)) found.requested_start = "Enter the start date the employer wants.";
-    else if (input.requested_start <= TODAY) found.requested_start = "The start date must be after today.";
+    else if (!importing && input.requested_start <= TODAY) found.requested_start = "The start date must be after today.";
     if (!isDate(input.requested_end)) found.requested_end = "Enter the end date.";
     else if (!found.requested_start && input.requested_end <= input.requested_start) found.requested_end = "The end date must be after the start date.";
     else if (!found.requested_start && input.requested_end > defaultEnd(input.requested_start)) found.requested_end = "The first period can't be longer than 3 years.";
@@ -187,8 +181,52 @@ export function stepProblems(step: number, input: NewCaseInput, state: State): P
   return found;
 }
 
-export function allProblems(input: NewCaseInput, state: State): Problems {
-  return { ...stepProblems(1, input, state), ...stepProblems(2, input, state), ...stepProblems(3, input, state) };
+export function allProblems(input: NewCaseInput, state: State, importing = false): Problems {
+  return { ...stepProblems(1, input, state, importing), ...stepProblems(2, input, state, importing), ...stepProblems(3, input, state, importing) };
+}
+
+/** The applicant (and their sign-in, so they can use their own page) for a new case: the one picked, or a new one. */
+export function applicantFor(input: NewCaseInput, state: State): { applicantId: string; added: Applicant[]; addedUsers: User[] } {
+  if (input.applicant_mode === "existing") return { applicantId: input.applicant_id, added: [], addedUsers: [] };
+  const where = whereNow(input, state)!;
+  const applicantId = nextApplicantId(state);
+  const applicant: Applicant = {
+    applicant_id: applicantId,
+    first_name: input.first_name.trim(),
+    middle_name: input.middle_name.trim(),
+    last_name: input.last_name.trim(),
+    sex: "",
+    date_of_birth: input.date_of_birth,
+    city_of_birth: "",
+    country_of_birth: "",
+    citizenship: input.citizenship.trim(),
+    email: input.email.trim(),
+    phone: input.phone.trim(),
+    passport_number: "",
+    passport_country: "",
+    passport_issue_date: "",
+    passport_expiry_date: "",
+    in_us: where.inUs,
+    current_status: where.status,
+    i94_number: "",
+    last_entry_date: "",
+    i94_admit_until: "",
+    us_address: "",
+    degree_level: "",
+    degree_field: "",
+    degree_institution: "",
+    former_name: "",
+  };
+  const user: User = {
+    user_id: `U-${applicantId}`,
+    name: `${applicant.first_name} ${applicant.last_name}`,
+    email: applicant.email,
+    role: "applicant",
+    title: "",
+    employer_id: "",
+    applicant_id: applicantId,
+  };
+  return { applicantId, added: [applicant], addedUsers: USERS.some((u) => u.user_id === user.user_id) ? [] : [user] };
 }
 
 /** Adds the case (at stage 1, waiting on uploads), its checklist, a new applicant if there is one, and the timeline
@@ -199,43 +237,12 @@ export function applyNewCase(state: State, input: NewCaseInput, caseId: string, 
   const visa = input.visa_type as VisaType;
   const employer = EMPLOYERS[input.employer_id];
 
-  let applicantId = input.applicant_id;
-  const added: Applicant[] = [];
-  if (input.applicant_mode === "new") {
-    applicantId = nextApplicantId(state);
-    added.push({
-      applicant_id: applicantId,
-      first_name: input.first_name.trim(),
-      middle_name: input.middle_name.trim(),
-      last_name: input.last_name.trim(),
-      sex: "",
-      date_of_birth: input.date_of_birth,
-      city_of_birth: "",
-      country_of_birth: "",
-      citizenship: input.citizenship.trim(),
-      email: input.email.trim(),
-      phone: input.phone.trim(),
-      passport_number: "",
-      passport_country: "",
-      passport_issue_date: "",
-      passport_expiry_date: "",
-      in_us: where.inUs,
-      current_status: where.status,
-      i94_number: "",
-      last_entry_date: "",
-      i94_admit_until: "",
-      us_address: "",
-      degree_level: "",
-      degree_field: "",
-      degree_institution: "",
-      former_name: "",
-    });
-  }
+  const { applicantId, added, addedUsers } = applicantFor(input, state);
 
   const newCase: Case = {
     case_id: caseId,
     visa_type: visa,
-    visa_label: visaLabel(visa, where.inUs),
+    visa_label: visaLabel(visa, where.inUs, state.templates),
     form: "I-129",
     classification: visa.startsWith("H1B") ? "H-1B" : visa === "L1A" ? "L-1A" : "O-1A",
     applicant_id: applicantId,
@@ -269,7 +276,8 @@ export function applyNewCase(state: State, input: NewCaseInput, caseId: string, 
     ...state,
     cases: [...state.cases, newCase],
     addedApplicants: [...state.addedApplicants, ...added],
-    checklist: [...state.checklist, ...checklistFor(visa, where.inUs).map((line) => ({ ...line, case_id: caseId, status: "not_uploaded" as const }))],
+    addedUsers: [...state.addedUsers, ...addedUsers],
+    checklist: [...state.checklist, ...checklistFor(visa, where.inUs, state.templates).map((line) => ({ ...line, case_id: caseId, status: "not_uploaded" as const }))],
     events: [
       ...state.events,
       {
