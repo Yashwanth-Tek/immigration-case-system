@@ -1,7 +1,8 @@
 # Immigration Case System (UI)
 
-The staff screens for immigration cases: 8 stages from documents intake to the USCIS decision, plus cases imported
-at stage 7 or 8. For now the UI runs on **sample data only**. It is not connected to ECM or the workflow engine, and
+The screens for immigration cases: 8 stages from documents intake to the USCIS decision, plus cases imported
+at stage 6, 7 or 8. Staff at the firm get the working screens; the applicant and the employer's signatory get their own
+pages. For now the UI runs on **sample data only**. It is not connected to ECM or the workflow engine, and
 nothing leaves the browser. The backend is decided separately.
 
 ## Run it
@@ -15,6 +16,7 @@ Then open http://localhost:5185.
 
 - **Working as** (top right) stands in for sign-in. Pick a person at the firm: Grace Lin (firm admin), Daniel Brooks
   or Maria Alvarez (attorneys), Tom Becker or Aisha Rahman (paralegals). Home shows what's waiting on that person.
+  Below them, pick an applicant or an employer's signatory to see their own pages instead.
 - Changes are saved in this browser. **Reset sample data** in the yellow banner puts the sample back.
 - Dates count from the sample's "today", 12/08/2026, so deadlines stay the same whatever the real date is.
 
@@ -31,7 +33,7 @@ Then open http://localhost:5185.
 Paralegals and the firm admin open cases from **New case** on Home or Cases (`/cases/new`). Attorneys don't get the
 button. Four steps:
 
-1. Employer and visa type (the 5 sample employers; adding an employer comes with Admin, Phase 6).
+1. Employer and visa type (the sample employers plus any the firm admin added under Admin, Employers).
 2. Applicant: a new one (name, email, date of birth, citizenship, in the US and in what status) or an existing one.
    An H-1B extension needs someone in the US in H-1B status.
 3. Team and petition: attorney, paralegal (defaults to you), job title, yearly wage, start and end (end defaults to
@@ -40,9 +42,50 @@ button. Four steps:
 
 The case gets the next number, opens at stage 1 waiting on uploads, and its checklist comes from
 `dummy-data/data/checklists.csv` for the visa type (the I-94 only if the applicant is in the US for O-1A; two expert
-letters for O-1A). New applicants are kept in the working copy. No email is sent. Logic is in `newCase.ts`.
+letters for O-1A); the firm admin can change these under Admin, Checklists. New applicants are kept in the working
+copy and can sign in to their own pages. No email is sent. Logic is in `newCase.ts`.
 
-### USCIS status (brought forward from Phase 4)
+### Document upload and review (rest of Phase 2)
+
+On a case's Documents tab, while it's in Documents intake:
+
+- **Upload file** on a checklist line: the applicant or employer uploads on their own page, or the paralegal uploads
+  what they sent another way (e.g. email). PDF, JPG or PNG, up to 10 MB. The file is kept in this browser's
+  IndexedDB (`files.ts`), so it survives a reload; Reset sample data clears it. The line goes to Needs review.
+- **Accept** or **Reject** a file that needs review. Rejecting needs a reason (common ones are one click); the line
+  goes back to the applicant or employer, and "Upload a new one" appears. Every upload and decision is in the timeline.
+- Only the case's paralegal or the firm admin uploads and reviews; attorneys see the files and decisions.
+- Fields aren't read from uploaded files yet (that's the engine, Phase 7), so dates like passport expiry still come
+  from the sample data. When every line is accepted the paralegal fills the I-129 (below).
+
+### I-129 draft and review (Phase 3)
+
+The case's **I-129** tab:
+
+- **Fill the I-129** (stage 1 → 2): once every checklist line is accepted, the paralegal fills draft v1 from the case,
+  the employer record, the applicant record and the fields read from the documents (`draft.ts`, `FIELDS`). Fields
+  that come from uploaded files start blank until the engine reads them (Phase 7).
+- **The draft**: 33 fields in groups (petitioner, petition, beneficiary, passport and travel, job and dates), each
+  with where it comes from. Click a field to see the source document next to it with the value read from it. Fields
+  that differ from their document are flagged red, required blanks amber (I-94 fields are optional for someone abroad).
+- **Edit fields** saves a new version (v2, v3…) with what changed; the Versions card lists every change.
+- **Cross-checks** re-run on every change, as you type: name (passport vs degree), date of birth, passport number
+  (passport vs I-94), status valid on filing, passport valid 6 months past start, wage vs offer letter. A check is
+  left out when its document isn't on the case.
+- **Review steps** (`review.ts`):
+  1. Paralegal: **Approve and send for review** (stage 3). Blocked by required blanks, by a failed check nobody has
+     overridden, and by changes asked for but not saved as a new version. **Override** a failed check with a reason
+     the attorney sees; a warn never blocks.
+  2. Applicant: checks the key details on their own page and confirms or asks for changes. If they answer another way
+     (email, phone, in person), the paralegal records it and how it came.
+  3. Attorney on the case: **Approve for signing** (stage 4, signature requests to the applicant, the employer's
+     signatory and the attorney), or **Ask for changes** with a comment.
+  Asking for changes at step 2 or 3 sends the case back to Forms filled, marked Needs revision, and a new round
+  starts at step 1 on the next version. Every step is in the timeline.
+- Only the case's paralegal or the firm admin edits, overrides and records the applicant; only the case's attorney
+  approves. Nothing changes while the case is on hold.
+
+### USCIS status (Phase 4)
 
 There's no USCIS API, so the paralegal checks the USCIS case status portal by hand and logs it on the case's USCIS tab:
 
@@ -55,6 +98,51 @@ There's no USCIS API, so the paralegal checks the USCIS case status portal by ha
   (`CHECK_EVERY` in rules.ts). Paused while an RFE is open or the case is on hold. Home shows "USCIS status checks"
   to paralegals (their cases) and the firm admin (all cases); the case page shows when the portal was last checked.
 - Only the case's paralegal or the firm admin can log; attorneys see the history.
+
+### Signing, filing, RFE response and import (Phase 4)
+
+`filing.ts`. On the case's **Signing** tab:
+
+- **Signatures**: one request each for the applicant (G-28 consent), the employer's signatory (I-129 and G-28) and
+  the attorney (G-28). The signer signs on their own page (or the attorney on the case page) by typing their full name
+  exactly and ticking a box. If a signed copy came another way, the paralegal records it with a note on how. When the
+  last one is in, the case moves to **Signed** (stage 5).
+- **Record the filing** (stage 5 → 6): the paralegal records the date, how it went (online, courier or mail to the
+  lockbox), a tracking or confirmation number and premium processing. The case waits for the receipt notice and the
+  USCIS status checks start.
+- **RFE response** (USCIS tab): the attorney and paralegal keep an evidence list (add, tick, remove). The attorney
+  records the response as sent (date, how, file name, note); the RFE is marked answered and the checks go every 2 days.
+- **Import a case** (firm admin, `/cases/import`): for a petition filed before it came here. The New case steps plus
+  "Where it is now": filed (no receipt yet), with USCIS (receipt number and date) or decided (approved with dates, or
+  denied). Start dates in the past are fine. The checklist comes in as "Not needed (imported)" and the first USCIS
+  check is due on the day of the import.
+
+### Applicant and employer pages (Phase 5)
+
+Pick an applicant or a signatory under Working as. They see only their cases (`portal.ts`, `pages/Portal.tsx`):
+
+- **Their cases**, with the ones that need them first, and in plain words where each one is.
+- **Upload** their own checklist lines, with the reason when a file was rejected. They can't replace a file the firm
+  is still checking.
+- **Check your details** (applicant, review step 2): their details, passport and travel, and the job, then
+  "Everything is right" or "Something needs changing" with what should change.
+- **Sign** their signature request.
+- **With USCIS**: filed date, receipt number, any RFE and the decision. Plus who their attorney and paralegal are.
+
+They don't see the firm's screens, notes, cross-checks or other people's cases.
+
+### Admin (Phase 6)
+
+The firm admin's **Admin** tab (`admin.ts`, `pages/Admin.tsx`):
+
+- **Checklists**: each visa type's documents (name, who uploads it, always, two of them or only if in the US), in
+  order. A passport line from the applicant is required. Only cases opened afterwards use the new list.
+- **People**: everyone who signs in, by role, with open cases for attorneys and paralegals. Add an attorney,
+  paralegal or firm admin.
+- **Employers**: each employer with its signatory and cases. Adding an employer also adds its signatory, who can sign
+  in.
+- **Reassign** (on a case's Overview): the firm admin changes the attorney or paralegal on an open case. An unsigned
+  attorney signature request moves to the new attorney.
 
 ## Where things are
 
@@ -71,21 +159,26 @@ src/
     data.ts                  the case model (stages, side states, roles) and the sample data loader
     csv.ts                   reads the CSV tables
     rules.ts                 what a case is waiting on, dates to watch, USCIS checks due, draft cross-checks
+    draft.ts                 the I-129 fields and their sources, cross-checks, what blocks review
+    review.ts                filling the draft, saving versions, overrides, the three review steps
+    filing.ts                signatures, filing with USCIS, the RFE response, importing a case
+    portal.ts                what the applicant's and employer's pages show
+    admin.ts                 checklists, people, employers, reassigning a case
+    docs.ts                  uploading to a checklist line and accepting or rejecting a file
+    files.ts                 uploaded files in this browser's IndexedDB
     newCase.ts               the New case form: checks per step, checklist per visa type, the case it creates
     uscis.ts                 USCIS portal statuses, checks on an update, and how an update moves the case
     store.tsx                the working copy in localStorage, the person working, hold, USCIS log, reset
     ui.tsx                   badges, stage bar, dates (always MM/DD/YYYY)
-    pages/                   Home, Cases, CasePage, CaseUscis (the case's USCIS tab), NewCase
+    pages/                   Home, Cases, CasePage, CaseForms (I-129 tab), CaseFiling (Signing tab), CaseUscis (USCIS
+                             tab), NewCase (also import), DocActions, Portal, Admin
 ```
 
-## Next phases
+## Next phase
 
-2. Intake: uploads (mocked) and document review (New case is already in).
-3. Forms: I-129 draft review next to the source documents, with cross-checks.
-4. After the form: signing, RFE response and importing a case (USCIS status tracking is already in).
-5. Outside users: the applicant and employer pages.
-6. Admin: checklists per visa type, people and groups, employers.
-7. After the backend is agreed: real sign-in and uploads through ECM, and case data from the workflow engine.
+Phases 1 to 6 are done on sample data. What's left is Phase 7, once the backend is agreed: real sign-in and uploads
+through ECM, reading fields from the uploaded files, real e-signatures, filling the official I-129 PDF, and case data
+from the workflow engine.
 
 Everything in `dummy-data/` is made up, and so are the earlier portal checks in `SAMPLE_CHECKS` (data.ts): receipt numbers start with TST, FEINs start with 00-, phone numbers are
 555-01xx, and email addresses are on example.com.

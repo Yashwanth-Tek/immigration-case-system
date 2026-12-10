@@ -9,7 +9,6 @@ import {
   type Case,
   type CaseDoc,
   DOC_LABELS,
-  docUrl,
   EMPLOYERS,
   ROLES,
   type Slot,
@@ -22,13 +21,19 @@ import {
   USERS,
   VISA_TYPES,
 } from "../data";
-import { canSetHold, checkDue, daysFromToday, deadlines, failedChecks, lastStatusCheck, personName, waitingOn } from "../rules";
+import { isAdmin } from "../admin";
+import { canSetHold, checkDue, daysFromToday, deadlines, failedChecks, isClosed, lastStatusCheck, personName, waitingOn } from "../rules";
 import { useStore } from "../store";
 import { Badge, DeadlineChip, day, dayTime, dueText, Facts, Initials, money, relative, SideBadge, StageBar, usDates, WaitingBadge } from "../ui";
+import { CHECK_LABELS, latestDraft } from "../draft";
+import { currentReviews } from "../review";
+import CaseFiling from "./CaseFiling";
+import CaseForms from "./CaseForms";
 import CaseUscis from "./CaseUscis";
+import { ReviewBox, UploadButton, useFileUrl } from "./DocActions";
 
-type Tab = "overview" | "documents" | "timeline" | "uscis";
-const TAB_ORDER: Tab[] = ["overview", "documents", "timeline", "uscis"];
+type Tab = "overview" | "documents" | "forms" | "signing" | "timeline" | "uscis";
+const TAB_ORDER: Tab[] = ["overview", "documents", "forms", "signing", "timeline", "uscis"];
 
 export default function CasePage() {
   const { id } = useParams();
@@ -58,6 +63,7 @@ function CaseDetail({ c }: { c: Case }) {
   const e = EMPLOYERS[c.employer_id];
   const tab = TAB_ORDER.find((key) => key === params.get("tab")) ?? "overview";
   const slots = state.checklist.filter((s) => s.case_id === c.case_id);
+  const needed = slots.filter((s) => s.status !== "not_required_import");
   const checks = failedChecks(c, state);
   const dates = deadlines(c, state);
   const due = checkDue(c, state);
@@ -110,9 +116,14 @@ function CaseDetail({ c }: { c: Case }) {
     closeHoldForm();
   };
 
+  const draft = latestDraft(c, state);
+  const envelopes = state.envelopes.filter((env) => env.case_id === c.case_id);
+  const signingLabel = envelopes.length ? `Signing ${envelopes.filter((env) => env.status === "signed").length}/${envelopes.length}` : "Signing";
   const tabs: { key: Tab; label: string }[] = [
     { key: "overview", label: "Overview" },
-    { key: "documents", label: `Documents ${slots.filter((s) => s.status === "accepted").length}/${slots.filter((s) => s.status !== "not_required_import").length || slots.length}` },
+    { key: "documents", label: needed.length ? `Documents ${needed.filter((s) => s.status === "accepted").length}/${needed.length}` : "Documents" },
+    { key: "forms", label: draft ? `I-129 v${draft.version}` : "I-129" },
+    { key: "signing", label: signingLabel },
     { key: "timeline", label: "Timeline" },
     { key: "uscis", label: "USCIS" },
   ];
@@ -234,6 +245,8 @@ function CaseDetail({ c }: { c: Case }) {
             <>
               {key === "overview" && <Overview c={c} state={state} />}
               {key === "documents" && <Documents c={c} slots={slots} docs={state.docs.filter((d) => d.case_id === c.case_id)} />}
+              {key === "forms" && <CaseForms c={c} state={state} />}
+              {key === "signing" && <CaseFiling c={c} state={state} />}
               {key === "timeline" && <Timeline c={c} state={state} />}
               {key === "uscis" && <CaseUscis c={c} state={state} />}
             </>
@@ -247,22 +260,15 @@ function CaseDetail({ c }: { c: Case }) {
 /** Shown for applicant details that come from documents not read yet (a case just opened). */
 const FROM_DOCS = "From the documents, once uploaded";
 
-const CHECK_LABELS: Record<string, string> = {
-  name_passport_vs_degree: "Name, passport vs degree",
-  dob_draft_vs_passport: "Date of birth, draft vs passport",
-  passport_number_passport_vs_i94: "Passport number, passport vs I-94",
-  status_valid_on_filing: "Status valid on filing",
-  passport_valid_6_months_past_start: "Passport valid 6 months past start",
-  wage_offer_vs_draft: "Wage, offer letter vs draft",
-};
 
 // ---------------------------------------------------------------- overview
 
 function Overview({ c, state }: { c: Case; state: State }) {
+  const { me } = useStore();
   const a = applicantOf(state, c.applicant_id);
   const e = EMPLOYERS[c.employer_id];
   const signatory = userByEmployer(c.employer_id);
-  const reviews = state.reviews.filter((r) => r.case_id === c.case_id).sort((x, y) => x.step - y.step);
+  const reviews = currentReviews(c, state).sort((x, y) => x.step - y.step);
   const envelopes = state.envelopes.filter((env) => env.case_id === c.case_id);
   return (
     <div className="overview">
@@ -318,6 +324,7 @@ function Overview({ c, state }: { c: Case; state: State }) {
         <ul className="people">
           <Person role="Attorney" name={personName(c.attorney_id)} />
           <Person role="Paralegal" name={personName(c.paralegal_id)} />
+          {isAdmin(me) && !isClosed(c) && <Reassign c={c} />}
           <Person role="Applicant" name={applicantName(a)} />
           <Person role="Employer signatory" name={e?.signatory ?? "—"} />
         </ul>
@@ -359,6 +366,44 @@ function Overview({ c, state }: { c: Case; state: State }) {
   );
 }
 
+/** The firm admin moves the case to another attorney or paralegal. */
+function Reassign({ c }: { c: Case }) {
+  const { reassign } = useStore();
+  const [saved, setSaved] = useState("");
+  const pick = (role: "attorney" | "paralegal", userId: string) => {
+    if (reassign(c.case_id, role, userId)) setSaved(`${role === "attorney" ? "Attorney" : "Paralegal"} changed to ${personName(userId)}.`);
+  };
+  return (
+    <li className="reassign">
+      <span className="fields-inline">
+        <label>
+          Attorney{" "}
+          <select value={c.attorney_id} onChange={(ev) => pick("attorney", ev.target.value)}>
+            {USERS.filter((u) => u.role === "attorney").map((u) => (
+              <option key={u.user_id} value={u.user_id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Paralegal{" "}
+          <select value={c.paralegal_id} onChange={(ev) => pick("paralegal", ev.target.value)}>
+            {USERS.filter((u) => u.role === "paralegal").map((u) => (
+              <option key={u.user_id} value={u.user_id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </span>
+      <small className="muted block" role="status">
+        {saved || "Firm admin: change who works on this case."}
+      </small>
+    </li>
+  );
+}
+
 /** The employer's signatory as a person in the system (their sign-in email). */
 function userByEmployer(employerId: string) {
   return USERS.find((u) => u.role === "employer_signatory" && u.employer_id === employerId);
@@ -379,7 +424,8 @@ function Person({ role, name }: { role: string; name: string }) {
 // ---------------------------------------------------------------- documents
 
 function Documents({ c, slots, docs }: { c: Case; slots: Slot[]; docs: CaseDoc[] }) {
-  const [openId, setOpenId] = useState<string | null>(docs[0]?.doc_id ?? null);
+  // Open the first file that needs review, if any: that's usually why someone came to this tab.
+  const [openId, setOpenId] = useState<string | null>((docs.find((d) => d.expected_status === "needs_review") ?? docs[0])?.doc_id ?? null);
   const open = docs.find((d) => d.doc_id === openId) ?? docs[0];
   const viewer = useRef<HTMLElement>(null);
   const selected = useRef<HTMLButtonElement | null>(null);
@@ -415,6 +461,7 @@ function Documents({ c, slots, docs }: { c: Case; slots: Slot[]; docs: CaseDoc[]
                 <Badge tone={SLOT_STATUS[s.status].tone}>{SLOT_STATUS[s.status].label}</Badge>
               </div>
               <DocLinks docs={inSlot(s.slot)} openId={open?.doc_id} onOpen={selectDocument} />
+              <UploadButton c={c} slot={s} onUploaded={setOpenId} />
             </li>
           ))}
           {extra.length > 0 && (
@@ -431,7 +478,7 @@ function Documents({ c, slots, docs }: { c: Case; slots: Slot[]; docs: CaseDoc[]
         </ul>
       </section>
       <section className="card viewer" aria-label="Document preview" tabIndex={-1} ref={viewer}>
-        {open ? <DocViewer key={open.doc_id} doc={open} /> : <p className="empty-line">No files on this case yet.</p>}
+        {open ? <DocViewer key={open.doc_id} c={c} doc={open} /> : <p className="empty-line">No files on this case yet.</p>}
         {open && <button className="button secondary small checklist-return" onClick={() => (selected.current ?? document.querySelector<HTMLButtonElement>(".file.on"))?.focus()}>Back to selected file</button>}
       </section>
     </div>
@@ -461,31 +508,46 @@ function fileName(d: CaseDoc): string {
   return d.file.split("/").pop() ?? d.file;
 }
 
-function DocViewer({ doc }: { doc: CaseDoc }) {
+function DocViewer({ c, doc }: { c: Case; doc: CaseDoc }) {
   const [imageUnavailable, setImageUnavailable] = useState(false);
-  const url = docUrl(doc);
+  const { url, missing } = useFileUrl(doc);
   const fields = Object.entries(doc.fields ?? {});
   const label = DOC_LABELS[doc.doc_type] ?? doc.doc_type;
+  const isPdf = doc.file.toLowerCase().endsWith(".pdf");
+  const uploader = doc.uploaded_by_user ? `${userById(doc.uploaded_by_user)?.name} for the ${doc.uploaded_by}` : `the ${doc.uploaded_by.replace("_", " ")}`;
   return (
     <div className="doc-viewer">
       <div className="viewer-head">
         <span>
           <b>{label}</b>
           <small className="muted block">
-            {fileName(doc)} · uploaded by the {doc.uploaded_by.replace("_", " ")} {day(doc.uploaded_at)}
+            {fileName(doc)} · uploaded by {uploader} {day(doc.uploaded_at)}
           </small>
         </span>
-        <a href={url} target="_blank" rel="noreferrer" className="button secondary small">
-          <ExternalLink size={14} /> Open file
-        </a>
+        {url && (
+          <a href={url} target="_blank" rel="noreferrer" className="button secondary small">
+            <ExternalLink size={14} /> Open file
+          </a>
+        )}
       </div>
       {doc.review_reason && (
         <div className={`alert ${doc.expected_status === "rejected" ? "red" : "amber"}`}>
-          <AlertTriangle size={16} /> {usDates(doc.review_reason)}
+          <AlertTriangle size={16} /> {doc.expected_status === "rejected" ? "Rejected: " : ""}
+          {usDates(doc.review_reason)}
         </div>
       )}
+      {doc.reviewed_by && (
+        <p className={`reviewed ${doc.expected_status}`}>
+          {doc.expected_status === "accepted" ? "Accepted" : "Rejected"} by {userById(doc.reviewed_by)?.name} on {day(doc.reviewed_on ?? "")}
+        </p>
+      )}
+      <ReviewBox c={c} doc={doc} />
       <div className="file-frame">
-        {doc.file.endsWith(".pdf") ? (
+        {missing ? (
+          <p className="preview-error" role="status">This file was uploaded in another browser or before a reset, so it isn't here. Once ECM is connected, files are kept on the case.</p>
+        ) : !url ? (
+          <p className="preview-error" role="status">Loading the file…</p>
+        ) : isPdf ? (
           <iframe src={url} title={fileName(doc)} />
         ) : imageUnavailable ? (
           <p className="preview-error" role="status">The preview could not load. Try opening the file directly.</p>
@@ -493,6 +555,7 @@ function DocViewer({ doc }: { doc: CaseDoc }) {
           <img src={url} alt={label} onError={() => setImageUnavailable(true)} />
         )}
       </div>
+      {doc.local && <p className="fine">Uploaded in this browser. The details on it are read once the engine is connected (Phase 7).</p>}
       {fields.length > 0 && (
         <>
           <h3 className="sub">Fields read from it</h3>
@@ -513,6 +576,8 @@ function DocViewer({ doc }: { doc: CaseDoc }) {
 
 // ---------------------------------------------------------------- timeline
 
+const REVIEW_TITLE: Record<string, string> = { paralegal: "Paralegal", applicant: "Applicant", attorney: "Attorney" };
+
 type Entry = { at: string; title: string; detail?: string; who?: string; tone: string };
 
 function Timeline({ c, state }: { c: Case; state: State }) {
@@ -530,14 +595,15 @@ function Timeline({ c, state }: { c: Case; state: State }) {
   for (const r of state.reviews.filter((x) => x.case_id === c.case_id && x.at)) {
     entries.push({
       at: r.at,
-      title: r.decision === "approved" ? "Draft approved" : "Changes requested on the draft",
+      title: `${REVIEW_TITLE[r.reviewer_role] ?? "Reviewer"} ${r.decision === "approved" ? "approved the draft" : "asked for changes"}${r.draft_version ? ` (v${r.draft_version})` : ""}`,
       detail: r.comment,
-      who: userById(r.reviewer_user_id)?.name,
+      who: r.recorded_by ? `recorded by ${userById(r.recorded_by)?.name}${r.channel ? `, ${r.channel.toLowerCase()}` : ""}` : userById(r.reviewer_user_id)?.name,
       tone: r.decision === "approved" ? "green" : "amber",
     });
   }
   for (const env of state.envelopes.filter((x) => x.case_id === c.case_id)) {
-    if (env.signed_at) entries.push({ at: env.signed_at, title: `Signed: ${env.documents}`, who: userById(env.signer_user_id)?.name, tone: "green" });
+    if (env.signed_at && env.signed_via !== "recorded")
+      entries.push({ at: env.signed_at, title: `Signed: ${env.documents}`, who: userById(env.signer_user_id)?.name, tone: "green" });
   }
   for (const u of state.uscis.filter((x) => x.case_id === c.case_id)) {
     entries.push({

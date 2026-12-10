@@ -1,5 +1,5 @@
 /** Every case at the firm, with filters kept in the URL so Home's links and the back button land on the same list. */
-import { Plus, Search, X } from "lucide-react";
+import { Download, Plus, Search, X } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import {
@@ -14,16 +14,17 @@ import {
   VISA_TYPES,
   type VisaType,
 } from "../data";
+import { canImport } from "../filing";
 import { canCreateCase } from "../newCase";
 import { isClosed, isMine, nextDeadline, personName, plural, WAITER_LABEL, waitingOn, waitsOnMe } from "../rules";
 import { useStore } from "../store";
 import { DeadlineChip, day, Initials, SideBadge, StageDots, WaitingBadge } from "../ui";
 
-const ATTORNEYS = USERS.filter((u) => u.role === "attorney");
 const WAITERS = ["paralegal", "attorney", "applicant", "employer_signatory", "uscis"] as const;
 
 export default function Cases() {
   const { state, me } = useStore();
+  const ATTORNEYS = USERS.filter((u) => u.role === "attorney");
   const [params, setParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const stage = STAGE_ORDER.find((s) => s === params.get("stage"));
@@ -88,6 +89,11 @@ export default function Cases() {
               aria-label="Search cases"
             />
           </label>
+          {canImport(me) && (
+            <Link to="/cases/import" className="button secondary">
+              <Download size={15} /> Import a case
+            </Link>
+          )}
           {canCreateCase(me) && (
             <Link to="/cases/new" className="button">
               <Plus size={15} /> New case

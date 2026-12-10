@@ -2,6 +2,7 @@
  * Everything the screens show comes from here; store.tsx keeps a working copy in this browser. */
 import manifestJson from "../../dummy-data/manifest.json";
 import dataset from "../../dummy-data/data/dataset.json";
+import checklistsCsv from "../../dummy-data/data/checklists.csv?raw";
 import envelopesCsv from "../../dummy-data/data/signature_envelopes.csv?raw";
 import reviewsCsv from "../../dummy-data/data/reviews.csv?raw";
 import stageEventsCsv from "../../dummy-data/data/stage_events.csv?raw";
@@ -161,6 +162,12 @@ export type Case = {
   valid_to: string;
   rfe_due: string;
   note: string;
+  /** Filing with USCIS (stage 5 to 6), recorded in this app. */
+  filed_on?: string;
+  filed_by?: string;
+  filing_method?: string;
+  /** Courier tracking number, or the online filing confirmation. */
+  filing_ref?: string;
 };
 
 export type SlotStatus = "accepted" | "needs_review" | "rejected" | "not_uploaded" | "not_required_import";
@@ -196,6 +203,12 @@ export type CaseDoc = {
   expected_status: "accepted" | "needs_review" | "rejected";
   review_reason: string;
   fields: Record<string, string | number | boolean>;
+  /** Uploaded in this browser: the file is in IndexedDB (files.ts), not in dummy-data. */
+  local?: boolean;
+  /** The firm person who uploaded it for the applicant or employer. */
+  uploaded_by_user?: string;
+  reviewed_by?: string;
+  reviewed_on?: string;
 };
 
 export type StageEvent = {
@@ -217,6 +230,11 @@ export type Review = {
   decision: "approved" | "changes_requested" | "pending";
   at: string;
   comment: string;
+  /** The draft version this decision was on (sample reviews are on version 1). */
+  draft_version?: number;
+  /** For an applicant's answer that came another way (not on their own page): who at the firm recorded it, and how. */
+  recorded_by?: string;
+  channel?: string;
 };
 
 export type Envelope = {
@@ -228,6 +246,11 @@ export type Envelope = {
   sent_at: string;
   signed_at: string;
   status: "sent" | "signed";
+  /** How it was signed in this app: by the signer on their own page, or a signed copy recorded by the firm. */
+  signed_via?: "own_page" | "recorded";
+  recorded_by?: string;
+  /** What the signer typed as their signature, or the firm's note on a recorded copy. */
+  signature?: string;
 };
 
 /** Something USCIS did, as read from its case status portal. Entries logged in this app say who logged them. */
@@ -263,6 +286,12 @@ export type Rfe = {
   issues: string;
   responded_on: string;
   status: "open" | "responded";
+  /** The attorney's response, built up in this app: evidence to gather, then the response sent to USCIS. */
+  evidence?: { item: string; done: boolean; by: string }[];
+  sent_by?: string;
+  sent_method?: string;
+  response_file?: string;
+  response_note?: string;
 };
 
 export type CrossCheck = { check: string; result: "pass" | "warn" | "fail"; detail: string };
@@ -274,7 +303,26 @@ export type FormDraft = {
   generated_on: string;
   fields: Record<string, string | number | boolean>;
   cross_checks: CrossCheck[];
+  created_by?: string;
+  /** What this version changed from the one before. */
+  changes?: { field: string; from: string; to: string }[];
+  /** Failed checks someone decided to go ahead with, and why. Carried to later versions. */
+  overrides?: Record<string, { note: string; by: string; on: string }>;
 };
+
+/** One line of a visa type's document checklist template (dummy-data/data/checklists.csv; the admin can change them). */
+export type Template = {
+  visa_type: VisaType;
+  form: string;
+  visa_label: string;
+  doc_type: string;
+  label: string;
+  uploaded_by: "applicant" | "employer";
+  /** required, required_x2 (two of them), or if_in_us (only for an applicant in the US). */
+  rule: string;
+};
+
+export type AddedEmployer = Employer & { employer_id: string };
 
 /** Everything in the app's working copy. */
 export type State = {
@@ -290,6 +338,11 @@ export type State = {
   checks: StatusCheck[];
   /** Applicants added with a new case in this browser (the sample's own are in APPLICANTS). */
   addedApplicants: Applicant[];
+  /** Checklist templates per visa type. New cases copy their checklist from these. */
+  templates: Template[];
+  /** People and employers the firm admin added in this browser (the sample's own are in USERS and EMPLOYERS). */
+  addedUsers: User[];
+  addedEmployers: AddedEmployer[];
 };
 
 // ---------------------------------------------------------------- sample data
@@ -297,8 +350,19 @@ export type State = {
 /** The sample data was built for this day; deadlines and "days ago" count from it, not from the real clock. */
 export const TODAY: string = dataset.today;
 export const FIRM = dataset.firm;
-export const USERS = dataset.users as User[];
-export const EMPLOYERS = dataset.employers as unknown as Record<string, Employer>;
+const SAMPLE_USERS = dataset.users as User[];
+const SAMPLE_EMPLOYERS = dataset.employers as unknown as Record<string, Employer>;
+/** Everyone and every employer: the sample's, plus any the firm admin added (kept in step by syncAdded). */
+export const USERS: User[] = [...SAMPLE_USERS];
+export const EMPLOYERS: Record<string, Employer> = { ...SAMPLE_EMPLOYERS };
+
+/** Puts people and employers added in this browser into USERS and EMPLOYERS, so every lookup finds them. The store
+ * calls this whenever the working copy changes. */
+export function syncAdded(state: State): void {
+  USERS.splice(0, USERS.length, ...SAMPLE_USERS, ...state.addedUsers.filter((u) => !SAMPLE_USERS.some((x) => x.user_id === u.user_id)));
+  for (const key of Object.keys(EMPLOYERS)) if (!(key in SAMPLE_EMPLOYERS)) delete EMPLOYERS[key];
+  for (const { employer_id, ...e } of state.addedEmployers) if (!(employer_id in SAMPLE_EMPLOYERS)) EMPLOYERS[employer_id] = e;
+}
 export const APPLICANTS = dataset.applicants as unknown as Record<string, Applicant>;
 export const DOC_LABELS = dataset.doc_labels as Record<string, string>;
 
@@ -323,6 +387,9 @@ export function seedState(): State {
     drafts: dataset.form_drafts as unknown as FormDraft[],
     checks: SAMPLE_CHECKS,
     addedApplicants: [],
+    templates: parseCsv(checklistsCsv) as unknown as Template[],
+    addedUsers: [],
+    addedEmployers: [],
   });
 }
 
@@ -339,6 +406,21 @@ export function applicantOf(state: State, id: string): Applicant | undefined {
 
 export function applicantName(a: Applicant | undefined): string {
   return a ? `${a.first_name} ${a.last_name}` : "Unknown applicant";
+}
+
+export const STAFF_ROLES: Role[] = ["firm_admin", "attorney", "paralegal"];
+
+export function isStaff(user: User): boolean {
+  return STAFF_ROLES.includes(user.role);
+}
+
+/** The employer's signatory and the applicant as people who sign in. */
+export function signatoryOf(employerId: string): User | undefined {
+  return USERS.find((u) => u.role === "employer_signatory" && u.employer_id === employerId);
+}
+
+export function applicantUserOf(applicantId: string): User | undefined {
+  return USERS.find((u) => u.role === "applicant" && u.applicant_id === applicantId);
 }
 
 export function stageNumber(stage: Stage): number {

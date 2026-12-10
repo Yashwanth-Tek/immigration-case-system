@@ -1,26 +1,34 @@
-/** The staff screens on sample data, with a "Working as" switch standing in for sign-in. */
+/** The app on sample data, with a "Working as" switch standing in for sign-in. Staff get the firm's screens; the
+ * applicant and the employer's signatory get their own pages. */
 import { FlaskConical, RotateCcw, Scale } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-import { FIRM, ROLES, TODAY } from "./immigration/data";
+import { isAdmin } from "./immigration/admin";
+import { EMPLOYERS, FIRM, isStaff, ROLES, TODAY, type User, USERS } from "./immigration/data";
 import Home from "./immigration/pages/Home";
-import { STAFF, useStore } from "./immigration/store";
+import { isOutside } from "./immigration/portal";
+import { useStore } from "./immigration/store";
 import { day, Initials } from "./immigration/ui";
 
 const Cases = lazy(() => import("./immigration/pages/Cases"));
 const CasePage = lazy(() => import("./immigration/pages/CasePage"));
 const NewCase = lazy(() => import("./immigration/pages/NewCase"));
+const Admin = lazy(() => import("./immigration/pages/Admin"));
+const PortalHome = lazy(() => import("./immigration/pages/Portal").then((m) => ({ default: m.PortalHome })));
+const PortalCase = lazy(() => import("./immigration/pages/Portal").then((m) => ({ default: m.PortalCase })));
 
 export default function App() {
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
-  const { storageAvailable } = useStore();
+  const { storageAvailable, me } = useStore();
+  const outside = isOutside(me);
 
   useEffect(() => {
-    const caseId = /^\/cases\/([^/]+)$/.exec(pathname)?.[1];
-    const heading = caseId === "new" ? "New case" : caseId ? `Case ${caseId}` : pathname === "/cases" ? "Cases" : "Home";
+    const caseId = /^\/(?:cases|my)\/([^/]+)$/.exec(pathname)?.[1];
+    const heading =
+      caseId === "new" ? "New case" : caseId === "import" ? "Import a case" : caseId ? `Case ${caseId}` : pathname === "/cases" ? "Cases" : pathname === "/admin" ? "Admin" : "Home";
     document.title = `${heading} | Immigration Case System`;
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
@@ -37,15 +45,25 @@ export default function App() {
         <p className="storage-status" role="status">Browser storage is unavailable. Changes may be lost when you reload or close this page.</p>
       )}
       <main className="content" id="main-content" ref={main} tabIndex={-1}>
-        <RouteErrorBoundary key={pathname}>
+        <RouteErrorBoundary key={`${pathname}:${outside}`}>
           <Suspense fallback={<p className="card" role="status">Loading page…</p>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/cases" element={<Cases />} />
-              <Route path="/cases/new" element={<NewCase />} />
-              <Route path="/cases/:id" element={<CasePage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            {outside ? (
+              <Routes>
+                <Route path="/" element={<PortalHome />} />
+                <Route path="/my/:id" element={<PortalCase />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            ) : (
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/cases" element={<Cases />} />
+                <Route path="/cases/new" element={<NewCase />} />
+                <Route path="/cases/import" element={<NewCase importing />} />
+                <Route path="/cases/:id" element={<CasePage />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            )}
           </Suspense>
         </RouteErrorBoundary>
       </main>
@@ -96,6 +114,7 @@ function SampleBanner() {
 
 function TopBar() {
   const { me } = useStore();
+  const outside = isOutside(me);
   return (
     <header className="topbar">
       <NavLink to="/" className="brand">
@@ -104,14 +123,23 @@ function TopBar() {
         </span>
         <span>
           {FIRM.name.replace(/ LLP$/, "")}
-          <small>Immigration cases</small>
+          <small>{outside ? "Your immigration case" : "Immigration cases"}</small>
         </span>
       </NavLink>
       <nav className="tabs" aria-label="Main">
-        <NavLink to="/" end>
-          Home
-        </NavLink>
-        <NavLink to="/cases">Cases</NavLink>
+        {outside ? (
+          <NavLink to="/" end>
+            {me.role === "applicant" ? "My case" : "Our cases"}
+          </NavLink>
+        ) : (
+          <>
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/cases">Cases</NavLink>
+            {isAdmin(me) && <NavLink to="/admin">Admin</NavLink>}
+          </>
+        )}
       </nav>
       <WorkingAs />
       <span className="me" aria-hidden="true">
@@ -121,11 +149,24 @@ function TopBar() {
   );
 }
 
-/** Sample mode's stand-in for sign-in: pick a person at the firm. Their role decides what they're asked to do. */
+/** Sample mode's stand-in for sign-in: pick a person at the firm, an applicant or an employer's signatory. Their
+ * role decides what they see and are asked to do. */
 function WorkingAs() {
   const { me, setMe } = useStore();
+  const navigate = useNavigate();
   const menu = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
+  const staff = USERS.filter(isStaff);
+  const applicants = USERS.filter((u) => u.role === "applicant").sort((x, y) => x.name.localeCompare(y.name));
+  const signatories = USERS.filter((u) => u.role === "employer_signatory");
+  const switchTo = (u: User) => {
+    const crossing = isOutside(u) !== isOutside(me);
+    setMe(u.user_id);
+    if (menu.current) menu.current.open = false;
+    summary.current?.focus();
+    // Staff and outside users have different pages: start the other kind at their home.
+    if (crossing) navigate("/");
+  };
   useEffect(() => {
     const close = (event: MouseEvent) => {
       if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
@@ -150,17 +191,8 @@ function WorkingAs() {
         Working as <b>{me.name}</b> <span className="muted">· {ROLES[me.role].label}</span>
       </summary>
       <div className="working-as-menu" role="group" aria-label="Person to work as">
-        {STAFF.map((u) => (
-          <button
-            key={u.user_id}
-            className={u.user_id === me.user_id ? "on" : ""}
-            aria-pressed={u.user_id === me.user_id}
-            onClick={() => {
-              setMe(u.user_id);
-              if (menu.current) menu.current.open = false;
-              summary.current?.focus();
-            }}
-          >
+        {staff.map((u) => (
+          <button key={u.user_id} className={u.user_id === me.user_id ? "on" : ""} aria-pressed={u.user_id === me.user_id} onClick={() => switchTo(u)}>
             <Initials name={u.name} />
             <span>
               {u.name}
@@ -168,7 +200,32 @@ function WorkingAs() {
             </span>
           </button>
         ))}
-        <p className="fine">Applicant and employer pages come in a later phase.</p>
+        <label className="outside-pick">
+          <small>Or an applicant or employer (their own pages)</small>
+          <select
+            value={isOutside(me) ? me.user_id : ""}
+            onChange={(ev) => {
+              const u = USERS.find((x) => x.user_id === ev.target.value);
+              if (u) switchTo(u);
+            }}
+          >
+            <option value="">Pick someone</option>
+            <optgroup label="Employer signatories">
+              {signatories.map((u) => (
+                <option key={u.user_id} value={u.user_id}>
+                  {u.name} · {EMPLOYERS[u.employer_id]?.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Applicants">
+              {applicants.map((u) => (
+                <option key={u.user_id} value={u.user_id}>
+                  {u.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
       </div>
     </details>
   );

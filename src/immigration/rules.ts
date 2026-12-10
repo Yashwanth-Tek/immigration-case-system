@@ -14,6 +14,8 @@ import {
   type User,
   userById,
 } from "./data";
+import { openChecks } from "./draft";
+import { currentReviews } from "./review";
 
 export type Waiter = Role | "uscis" | "nobody";
 
@@ -37,6 +39,11 @@ export const WAITER_LABEL: Record<Waiter, string> = {
 
 export function isClosed(c: Case): boolean {
   return c.stage === "decision";
+}
+
+/** "a", "a and b", "a, b and c". */
+function listWords(words: string[]): string {
+  return words.length < 3 ? words.join(" and ") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
 export function waitingOn(c: Case, state: State): Waiting {
@@ -63,7 +70,7 @@ export function waitingOn(c: Case, state: State): Waiting {
       if (c.side_state === "needs_revision") return { who: "paralegal", what: "Fix the draft: changes requested", tone: "amber" };
       return { who: "paralegal", what: "Check the I-129 draft", tone: "teal" };
     case "under_review": {
-      const done = state.reviews.filter((r) => r.case_id === c.case_id && r.decision === "approved").map((r) => r.step);
+      const done = currentReviews(c, state).filter((r) => r.decision === "approved").map((r) => r.step);
       const next = REVIEW_STEPS.find((_, i) => !done.includes(i + 1)) ?? REVIEW_STEPS[2];
       return { who: next.role, what: next.what, tone: "teal" };
     }
@@ -73,7 +80,7 @@ export function waitingOn(c: Case, state: State): Waiting {
       const roles = [...new Set(waiting.map((e) => e.signer_role as Role))];
       return {
         who: roles[0],
-        what: `Signature from ${roles.map((r) => WAITER_LABEL[r].toLowerCase()).join(" and ")}`,
+        what: `Signature from ${listWords(roles.map((r) => WAITER_LABEL[r].toLowerCase()))}`,
         tone: "blue",
       };
     }
@@ -217,7 +224,10 @@ function daysAfter(date: string, days: number): string {
 export function checkDue(c: Case, state: State): CheckDue | null {
   if (!tracksUscis(c)) return null;
   const last = lastStatusCheck(c, state);
-  const since = last?.checked_on ?? c.stage_entered_on;
+  // An imported case nobody here has checked yet: the first check is due the day it came in, not counted from a filing
+  // date months back.
+  const freshImport = !last && c.source === "import" && c.opened_on > c.stage_entered_on;
+  const since = last?.checked_on ?? (freshImport ? c.opened_on : c.stage_entered_on);
   const rfeJustAnswered = state.rfes.some(
     (r) => r.case_id === c.case_id && r.status === "responded" && isDate(r.responded_on) && -daysFromToday(r.responded_on) <= RFE_RECENT_DAYS,
   );
@@ -226,7 +236,7 @@ export function checkDue(c: Case, state: State): CheckDue | null {
     : rfeJustAnswered
       ? [CHECK_EVERY.rfeAnswered, "RFE just answered: every 2 days"]
       : [CHECK_EVERY.regular, "Every 7 days"];
-  const dueOn = daysAfter(since, every);
+  const dueOn = freshImport ? c.opened_on : daysAfter(since, every);
   const daysLeft = daysFromToday(dueOn);
   return { case_id: c.case_id, last, since, every, why, dueOn, daysLeft, due: daysLeft <= 0 };
 }
@@ -240,10 +250,9 @@ export function canSetHold(c: Case, user: User): boolean {
   return (user.role === "attorney" || user.role === "firm_admin") && !isClosed(c) && (c.side_state === "" || c.side_state === "on_hold");
 }
 
-/** Cross-checks on the latest draft that didn't pass. */
+/** Cross-checks on the latest draft that don't pass and nobody has overridden (re-run on the draft's current values). */
 export function failedChecks(c: Case, state: State) {
-  const drafts = state.drafts.filter((d) => d.case_id === c.case_id).sort((x, y) => y.version - x.version);
-  return drafts[0]?.cross_checks.filter((check) => check.result !== "pass") ?? [];
+  return openChecks(c, state).filter((check) => !check.override);
 }
 
 export function stageCounts(cases: Case[]): Record<Stage, number> {

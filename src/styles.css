@@ -1481,7 +1481,7 @@ select {
 .wizard-steps {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--steps, 4), 1fr);
   gap: 8px;
   padding: 0;
   margin: 18px 0 14px;
@@ -1621,6 +1621,84 @@ select {
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--bg);
+}
+
+/* ------------------------------------------------------------ document upload and review */
+.upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+}
+.upload small {
+  font-size: 12px;
+}
+.upload .field-error {
+  flex-basis: 100%;
+}
+.review-box {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #f1d6a3;
+  background: var(--amber-soft);
+}
+.review-box .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-box input {
+  font: inherit;
+  border: 1px solid var(--control-border, #d8d6cf);
+  border-radius: 10px;
+  padding: 7px 10px;
+  background: #fff;
+}
+.review-box input:focus {
+  border-color: var(--navy);
+}
+.review-box [aria-invalid="true"] {
+  border-color: var(--red);
+}
+.reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  border: 1px solid #e2c48d;
+  background: #fff;
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chip.on {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+}
+.button.danger {
+  background: var(--red);
+  border-color: var(--red);
+}
+.reviewed {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.reviewed.accepted {
+  color: var(--green);
+}
+.reviewed.rejected {
+  color: var(--red);
 }
 
 @media (max-width: 980px) {
@@ -1774,4 +1852,572 @@ select {
   .stat:hover {
     transform: none;
   }
+}
+
+/* ---------------------------------------------------------------- I-129 draft tab */
+.forms {
+  display: grid;
+  gap: 16px;
+}
+.forms .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.fill-forms p {
+  margin: 0 0 10px;
+}
+.steps {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fbfaf7;
+}
+.steps .num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--grey-soft);
+  color: var(--grey);
+}
+.steps li.done {
+  border-color: #b9e2c7;
+  background: var(--green-soft);
+}
+.steps li.done .num {
+  background: var(--green);
+  color: #fff;
+}
+.steps li.now {
+  border-color: #9fd6cf;
+  background: var(--teal-soft);
+}
+.steps li.now .num {
+  background: var(--teal);
+  color: #fff;
+}
+.review-panel .alert {
+  margin: 0 0 12px;
+}
+.review-action {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.review-action .form-problems {
+  margin: 0;
+  padding-left: 28px;
+}
+.inline-field select,
+.override-form input {
+  font: inherit;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  background: #fff;
+}
+.inline-field {
+  font-size: 14px;
+}
+.override-form {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #f1d6a3;
+  background: var(--amber-soft);
+}
+.override-form label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.override-form [aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.check-list > li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.check-list > li:first-child {
+  border-top: 0;
+}
+.check-row {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+.check-row .badge {
+  justify-self: start;
+}
+.override-note {
+  color: var(--violet);
+  margin-top: 2px;
+}
+
+.draft-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.source-pane {
+  position: sticky;
+  top: 16px;
+}
+.source-pane h2 {
+  margin-top: 0;
+}
+.small-frame img,
+.small-frame iframe {
+  max-height: 420px;
+  height: 420px;
+}
+.saved {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--green);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.field-group {
+  border: 0;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.field-group legend {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 0 0 6px;
+}
+.draft-field {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+}
+.draft-field.on {
+  background: var(--navy-soft);
+  border-left-color: var(--navy);
+}
+.draft-field.differs {
+  border-left-color: var(--red);
+}
+.draft-field.blank {
+  border-left-color: var(--amber);
+}
+.field-name {
+  all: unset;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.field-name:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.field-value {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.draft-field input {
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: #fff;
+}
+.draft-field input:focus {
+  border-color: var(--navy);
+  outline: none;
+}
+.field-source {
+  text-align: right;
+}
+.match {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+.match.ok {
+  color: var(--green);
+}
+.match.bad {
+  color: var(--red);
+}
+
+@media (max-width: 900px) {
+  .steps,
+  .draft-grid {
+    grid-template-columns: 1fr;
+  }
+  .source-pane {
+    position: static;
+  }
+  .draft-field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .field-source {
+    text-align: left;
+  }
+}
+
+.facts.compact.source-facts dt {
+  text-transform: none;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- shared bits added with Phases 4 to 6 */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.alert.blue {
+  background: var(--blue-soft);
+  color: #12317f;
+}
+.alert.green {
+  background: var(--green-soft);
+  color: #0d4f26;
+}
+.alert.plain {
+  background: var(--navy-soft);
+  color: var(--ink);
+}
+.alert.small-alert {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  align-items: center;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink2);
+  cursor: pointer;
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--control-border);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.uscis-form input[type="checkbox"] {
+  width: auto;
+}
+.uscis-form .label-like {
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- signing and filing */
+.filing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.sign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sign-list > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.sign-list > li:first-child {
+  border-top: 0;
+}
+.sign-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- RFE response */
+.evidence {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.evidence li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.evidence li.done .check {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.add-row input {
+  flex: 1;
+  font: inherit;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.rfe .row {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- case team (firm admin) */
+.people li.reassign {
+  display: block;
+}
+.fields-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+.fields-inline select {
+  font: inherit;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------- Working as: outside users */
+.outside-pick {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+}
+.outside-pick small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.outside-pick select {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------- applicant and employer pages */
+.portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.portal-cases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.portal-case {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.portal-case:hover {
+  border-color: var(--line);
+}
+.portal-case.needs {
+  border-color: #b9c9f5;
+  box-shadow: inset 4px 0 0 var(--blue);
+}
+.portal-case .case-id {
+  margin-right: 8px;
+}
+.portal .stage-card .alert {
+  margin-top: 14px;
+}
+.detail-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.check-details .row {
+  margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------- admin */
+.admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.admin h1 {
+  margin-bottom: 0;
+}
+.admin > .muted {
+  margin-top: -8px;
+}
+.admin .segmented {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+.admin .page-tabs button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.template-table,
+.people-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.template-table th,
+.people-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.template-table td,
+.people-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.template-table input,
+.template-table select {
+  font: inherit;
+  width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: #fff;
+}
+.template-table input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+.template-table td:first-child {
+  width: 50%;
+}
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.row-actions .icon-button + .icon-button {
+  margin-left: 4px;
+}
+.template .form-problems {
+  padding-left: 28px;
+}
+.employer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .detail-groups,
+  .employer-grid {
+    grid-template-columns: 1fr;
+  }
+  .portal-case,
+  .sign-row {
+    grid-template-columns: 1fr;
+  }
+  .sign-row > * {
+    justify-self: start;
+  }
+  .template-table thead {
+    display: none;
+  }
+  .template-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .template-table td {
+    border: 0;
+    padding: 0;
+  }
+  .template-table td:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+}
+
+/* Long emails wrap instead of pushing the page wider on a phone. */
+.portal .people small,
+.people-table td {
+  overflow-wrap: anywhere;
 }

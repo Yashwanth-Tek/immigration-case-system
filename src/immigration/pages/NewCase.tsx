@@ -1,19 +1,19 @@
 /** New case: 4 steps (employer and visa, applicant, team and petition, check and create). The case opens at stage 1,
- * Documents intake, waiting on the applicant's and employer's uploads. */
-import { ArrowLeft, ArrowRight, Check, Mail, Plus } from "lucide-react";
-import { type FormEvent, type ReactNode, useRef, useState } from "react";
+ * Documents intake, waiting on the applicant's and employer's uploads.
+ * Import (firm admin): the same steps plus "Where it is now", for a case already filed before it came to this app. */
+import { ArrowLeft, ArrowRight, Check, Download, Mail, Plus } from "lucide-react";
+import { type CSSProperties, type FormEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { applicantName, applicantOf, EMPLOYERS, type State, USERS, userById, type VisaType, VISA_TYPES } from "../data";
+import { applicantName, applicantOf, EMPLOYERS, STAGES, type State, USERS, userById, type VisaType, VISA_TYPES } from "../data";
+import { blankImport, canImport, IMPORT_STAGES, type ImportInput, type ImportProblems, importStageProblems } from "../filing";
 import {
   allApplicants,
   blankCase,
   canCreateCase,
   checklistFor,
   defaultEnd,
-  type NewCaseInput,
   nextCaseId,
-  type Problems,
   stepProblems,
   US_STATUSES,
   VISA_HINTS,
@@ -22,14 +22,17 @@ import {
 import { useStore } from "../store";
 import { day, Facts, money } from "../ui";
 
-const STEPS = ["Employer and visa", "Applicant", "Team and petition", "Check and create"];
-const ATTORNEYS = USERS.filter((u) => u.role === "attorney");
-const PARALEGALS = USERS.filter((u) => u.role === "paralegal");
+const NEW_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Check and create"];
+const IMPORT_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Where it is now", "Check and import"];
 
-export default function NewCase() {
-  const { state, me, createCase } = useStore();
+export default function NewCase({ importing = false }: { importing?: boolean }) {
+  const { state, me, createCase, importCase } = useStore();
   const navigate = useNavigate();
-  const [input, setInput] = useState<NewCaseInput>(() => blankCase(me));
+  const STEPS = importing ? IMPORT_STEPS : NEW_STEPS;
+  const last = STEPS.length;
+  const ATTORNEYS = USERS.filter((u) => u.role === "attorney");
+  const PARALEGALS = USERS.filter((u) => u.role === "paralegal");
+  const [input, setInput] = useState<ImportInput>(() => blankImport(blankCase(me)));
   const [step, setStep] = useState(1);
   const [tried, setTried] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -37,24 +40,28 @@ export default function NewCase() {
   const [endTouched, setEndTouched] = useState(false);
   const form = useRef<HTMLFormElement>(null);
 
-  if (!canCreateCase(me)) {
+  if (importing ? !canImport(me) : !canCreateCase(me)) {
     return (
       <section className="card empty-page">
-        <h1>New case</h1>
-        <p>Paralegals and the firm admin open new cases. Switch "Working as" to Tom Becker, Aisha Rahman or Grace Lin to try it.</p>
+        <h1>{importing ? "Import a case" : "New case"}</h1>
+        <p>
+          {importing
+            ? 'The firm admin imports cases started elsewhere. Switch "Working as" to Grace Lin to try it.'
+            : 'Paralegals and the firm admin open new cases. Switch "Working as" to Tom Becker, Aisha Rahman or Grace Lin to try it.'}
+        </p>
         <Link to="/cases">Back to cases</Link>
       </section>
     );
   }
 
-  const issues: Problems = step <= 3 ? stepProblems(step, input, state) : {};
-  const set = <K extends keyof NewCaseInput>(key: K, value: NewCaseInput[K]) => setInput((x) => ({ ...x, [key]: value }));
-  const field = (name: keyof NewCaseInput) => ({
+  const issues: ImportProblems = step <= 3 ? stepProblems(step, input, state, importing) : importing && step === 4 ? importStageProblems(input, state) : {};
+  const set = <K extends keyof ImportInput>(key: K, value: ImportInput[K]) => setInput((x) => ({ ...x, [key]: value }));
+  const field = (name: keyof ImportInput) => ({
     id: `nc-${name}`,
     "aria-invalid": tried && !!issues[name] ? true : undefined,
     "aria-describedby": tried && issues[name] ? `nc-${name}-error` : undefined,
   });
-  const error = (name: keyof NewCaseInput) =>
+  const error = (name: keyof ImportInput) =>
     tried && issues[name] ? (
       <small className="field-error" id={`nc-${name}-error`}>
         {issues[name]}
@@ -80,7 +87,7 @@ export default function NewCase() {
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (step <= 3) {
+    if (step < last) {
       const entries = Object.keys(issues);
       if (entries.length > 0) {
         setTried(true);
@@ -90,9 +97,9 @@ export default function NewCase() {
       go(step + 1);
       return;
     }
-    const id = createCase(input);
+    const id = importing ? importCase(input) : createCase(input);
     if (id) navigate(`/cases/${id}`);
-    else setSaveError("The case couldn't be created. Go back through the steps and check the details.");
+    else setSaveError(`The case couldn't be ${importing ? "imported" : "created"}. Go back through the steps and check the details.`);
   };
 
   return (
@@ -100,10 +107,14 @@ export default function NewCase() {
       <Link to="/cases" className="back">
         <ArrowLeft size={15} /> Cases
       </Link>
-      <h1>New case</h1>
-      <p className="muted">The case opens at stage 1, Documents intake. The applicant and the employer are invited to upload their documents.</p>
+      <h1>{importing ? "Import a case" : "New case"}</h1>
+      <p className="muted">
+        {importing
+          ? "For a petition already filed before it came to this app, for example from another firm. It comes in at the stage it's at, with no documents to collect."
+          : "The case opens at stage 1, Documents intake. The applicant and the employer are invited to upload their documents."}
+      </p>
 
-      <ol className="wizard-steps" aria-label="Steps">
+      <ol className="wizard-steps" aria-label="Steps" style={{ "--steps": STEPS.length } as CSSProperties}>
         {STEPS.map((label, i) => (
           <li key={label} className={i + 1 === step ? "now" : i + 1 < step ? "done" : ""} aria-current={i + 1 === step ? "step" : undefined}>
             <span className="num">{i + 1 < step ? <Check size={13} /> : i + 1}</span>
@@ -130,7 +141,7 @@ export default function NewCase() {
                 ))}
               </div>
               {error("employer_id")}
-              <p className="fine">Adding a new employer comes with the Admin screens (Phase 6).</p>
+              <p className="fine">A new employer? The firm admin adds it under Admin, Employers.</p>
             </fieldset>
             <fieldset className="pick" aria-describedby={tried && issues.visa_type ? "nc-visa_type-error" : undefined}>
               <legend>Visa type</legend>
@@ -185,7 +196,7 @@ export default function NewCase() {
                 <Field label="Last name" name="last_name" error={error("last_name")}>
                   <input {...field("last_name")} autoComplete="off" value={input.last_name} onChange={(ev) => set("last_name", ev.target.value)} />
                 </Field>
-                <Field label="Email (the invitation goes here)" name="email" error={error("email")}>
+                <Field label={importing ? "Email" : "Email (the invitation goes here)"} name="email" error={error("email")}>
                   <input {...field("email")} type="email" autoComplete="off" value={input.email} onChange={(ev) => set("email", ev.target.value)} placeholder="name@example.com" />
                 </Field>
                 <Field label="Phone (optional)" name="phone">
@@ -199,7 +210,7 @@ export default function NewCase() {
                 </Field>
                 <div className="field">
                   <label htmlFor="nc-in_us">In the US now?</label>
-                  <select {...field("in_us")} value={input.in_us} onChange={(ev) => set("in_us", ev.target.value as NewCaseInput["in_us"])}>
+                  <select {...field("in_us")} value={input.in_us} onChange={(ev) => set("in_us", ev.target.value as ImportInput["in_us"])}>
                     <option value="">Pick one</option>
                     <option value="yes">Yes, in the US</option>
                     <option value="no">No, outside the US</option>
@@ -218,7 +229,9 @@ export default function NewCase() {
                     {error("current_status")}
                   </div>
                 )}
-                <p className="fine wide">Passport, I-94 and degree details are read from the documents once they're uploaded.</p>
+                <p className="fine wide">
+                  {importing ? "The documents were dealt with before the import, so only these details come in." : "Passport, I-94 and degree details are read from the documents once they're uploaded."}
+                </p>
               </div>
             )}
           </>
@@ -263,7 +276,7 @@ export default function NewCase() {
             <Field label="Requested start" name="requested_start" error={error("requested_start")}>
               <input {...field("requested_start")} type="date" value={input.requested_start} onChange={(ev) => setStart(ev.target.value)} />
             </Field>
-            <Field label="Requested end" name="requested_end" error={error("requested_end")} hint="Set to 3 years from the start; change it if needed.">
+            <Field label="Requested end" name="requested_end" error={error("requested_end")} hint={importing ? "As on the petition." : "Set to 3 years from the start; change it if needed."}>
               <input
                 {...field("requested_end")}
                 type="date"
@@ -280,7 +293,71 @@ export default function NewCase() {
           </div>
         )}
 
-        {step === 4 && <Summary input={input} state={state} onEdit={go} />}
+        {importing && step === 4 && (
+          <>
+            <fieldset className="pick" aria-describedby={tried && issues.stage ? "nc-stage-error" : undefined}>
+              <legend>Where the case is now</legend>
+              <div className="pick-grid">
+                {IMPORT_STAGES.map((s, i) => (
+                  <label key={s.stage} className={input.stage === s.stage ? "pick-card on" : "pick-card"}>
+                    <input type="radio" name="stage" id={i === 0 ? "nc-stage" : undefined} aria-label={s.label} checked={input.stage === s.stage} onChange={() => set("stage", s.stage)} />
+                    <b>{s.label}</b>
+                    <small className="muted">
+                      Stage {STAGE_ORDER_NUM[s.stage]}: {STAGES[s.stage].label}. {s.hint}
+                    </small>
+                  </label>
+                ))}
+              </div>
+              {error("stage")}
+            </fieldset>
+            {input.stage && (
+              <div className="fields">
+                <Field label="Filed with USCIS on" name="filed_on" error={error("filed_on")}>
+                  <input {...field("filed_on")} type="date" value={input.filed_on} onChange={(ev) => set("filed_on", ev.target.value)} />
+                </Field>
+                {input.stage !== "submitted_to_uscis" && (
+                  <>
+                    <Field label="Receipt number" name="receipt_number" error={error("receipt_number")}>
+                      <input {...field("receipt_number")} value={input.receipt_number} onChange={(ev) => set("receipt_number", ev.target.value)} placeholder="e.g. EAC2690012345" />
+                    </Field>
+                    <Field label="Receipt date" name="receipt_date" error={error("receipt_date")}>
+                      <input {...field("receipt_date")} type="date" value={input.receipt_date} onChange={(ev) => set("receipt_date", ev.target.value)} />
+                    </Field>
+                  </>
+                )}
+                {input.stage === "decision" && (
+                  <>
+                    <Field label="Decision" name="decision" error={error("decision")}>
+                      <select {...field("decision")} value={input.decision} onChange={(ev) => set("decision", ev.target.value as ImportInput["decision"])}>
+                        <option value="">Pick one</option>
+                        <option value="approved">Approved</option>
+                        <option value="denied">Denied</option>
+                      </select>
+                    </Field>
+                    <Field label="Decision date" name="decision_date" error={error("decision_date")}>
+                      <input {...field("decision_date")} type="date" value={input.decision_date} onChange={(ev) => set("decision_date", ev.target.value)} />
+                    </Field>
+                    {input.decision === "approved" && (
+                      <>
+                        <Field label="Valid from" name="valid_from" error={error("valid_from")}>
+                          <input {...field("valid_from")} type="date" value={input.valid_from} onChange={(ev) => set("valid_from", ev.target.value)} />
+                        </Field>
+                        <Field label="Valid to" name="valid_to" error={error("valid_to")}>
+                          <input {...field("valid_to")} type="date" value={input.valid_to} onChange={(ev) => set("valid_to", ev.target.value)} />
+                        </Field>
+                      </>
+                    )}
+                  </>
+                )}
+                <Field label="Note (optional)" name="note" wide hint="Where it came from, anything the team should know.">
+                  <input id="nc-note" value={input.note} onChange={(ev) => set("note", ev.target.value)} placeholder="e.g. Transferred from another firm; RFE answered there" />
+                </Field>
+              </div>
+            )}
+          </>
+        )}
+
+        {step === last && <Summary input={input} state={state} importing={importing} onEdit={go} />}
 
         <div role="alert">
           {saveError && <p className="form-problems">{saveError}</p>}
@@ -297,12 +374,16 @@ export default function NewCase() {
             </Link>
           )}
           <span className="muted small">
-            Step {step} of {STEPS.length}
+            Step {step} of {last}
           </span>
           <button type="submit" className="button">
-            {step < 4 ? (
+            {step < last ? (
               <>
                 Next <ArrowRight size={15} />
+              </>
+            ) : importing ? (
+              <>
+                <Download size={15} /> Import as {nextCaseId(state)}
               </>
             ) : (
               <>
@@ -321,7 +402,9 @@ function addressOf(employerId: string): string {
   return e ? `${e.address}, ${e.city}, ${e.state} ${e.zip}` : "";
 }
 
-function Field({ label, name, error, hint, wide, children }: { label: string; name: keyof NewCaseInput; error?: ReactNode; hint?: string; wide?: boolean; children: ReactNode }) {
+const STAGE_ORDER_NUM: Record<string, number> = { submitted_to_uscis: 6, uscis_processing: 7, decision: 8 };
+
+function Field({ label, name, error, hint, wide, children }: { label: string; name: keyof ImportInput; error?: ReactNode; hint?: string; wide?: boolean; children: ReactNode }) {
   return (
     <div className={wide ? "field wide" : "field"}>
       <label htmlFor={`nc-${name}`}>{label}</label>
@@ -334,11 +417,11 @@ function Field({ label, name, error, hint, wide, children }: { label: string; na
 
 // ---------------------------------------------------------------- step 4
 
-function Summary({ input, state, onEdit }: { input: NewCaseInput; state: State; onEdit: (step: number) => void }) {
+function Summary({ input, state, importing, onEdit }: { input: ImportInput; state: State; importing: boolean; onEdit: (step: number) => void }) {
   const e = EMPLOYERS[input.employer_id];
   const where = whereNow(input, state)!;
   const visa = input.visa_type as VisaType;
-  const lines = checklistFor(visa, where.inUs);
+  const lines = checklistFor(visa, where.inUs, state.templates);
   const existing = input.applicant_mode === "existing" ? applicantOf(state, input.applicant_id) : undefined;
   const name = existing ? applicantName(existing) : [input.first_name, input.middle_name, input.last_name].filter((x) => x.trim()).join(" ");
   const email = existing ? existing.email : input.email.trim();
@@ -394,6 +477,28 @@ function Summary({ input, state, onEdit }: { input: NewCaseInput; state: State; 
           ]}
         />
       </section>
+      {importing && (
+        <section>
+          <div className="card-head">
+            <h2>Where it is now</h2>
+            <button type="button" className="link" onClick={() => onEdit(4)}>
+              Change
+            </button>
+          </div>
+          <Facts
+            rows={[
+              ["Stage", input.stage ? `${STAGE_ORDER_NUM[input.stage]}. ${STAGES[input.stage].label}` : "—"],
+              ["Filed", day(input.filed_on)],
+              ["Receipt", input.stage === "submitted_to_uscis" ? "Not yet" : `${input.receipt_number.toUpperCase()} · ${day(input.receipt_date)}`],
+              ...(input.stage === "decision"
+                ? ([["Decision", `${input.decision === "approved" ? "Approved" : "Denied"} on ${day(input.decision_date)}${input.decision === "approved" ? `, valid ${day(input.valid_from)} to ${day(input.valid_to)}` : ""}`]] as [string, string][])
+                : []),
+            ]}
+          />
+          <p className="fine">Its {lines.length} checklist lines come in as "Not needed (imported)": the documents were dealt with before.</p>
+        </section>
+      )}
+      {!importing && (
       <section>
         <h2>Document checklist ({lines.length})</h2>
         <div className="checklist-preview">
@@ -411,6 +516,8 @@ function Summary({ input, state, onEdit }: { input: NewCaseInput; state: State; 
           ))}
         </div>
       </section>
+      )}
+      {!importing && (
       <section className="wide invites">
         <h2>
           <Mail size={16} /> Invitations
@@ -426,6 +533,7 @@ function Summary({ input, state, onEdit }: { input: NewCaseInput; state: State; 
         </ul>
         <p className="fine">The sample app doesn't send email. Once sign-in is connected, these go out when the case is created.</p>
       </section>
+      )}
     </div>
   );
 }

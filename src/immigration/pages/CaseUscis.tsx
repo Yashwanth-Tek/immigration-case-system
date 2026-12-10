@@ -1,8 +1,9 @@
 /** The case's USCIS tab: the portal check (there's no USCIS API), the filing facts, status history and any RFE. */
-import { Check, ClipboardCheck, Copy, ExternalLink, FileText, RefreshCw } from "lucide-react";
+import { Check, ClipboardCheck, Copy, ExternalLink, FileText, Plus, RefreshCw, Send, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { type Case, STAGE_ORDER, type State, TODAY, userById } from "../data";
+import { type Case, type Rfe, STAGE_ORDER, type State, TODAY, userById } from "../data";
+import { canSendRfe, canWorkOnRfe, midSentence, RFE_SEND_METHODS, type RfeSent, rfeSentProblems } from "../filing";
 import { canLogUscis, checkDue, daysFromToday, lastStatusCheck, personName } from "../rules";
 import { useStore } from "../store";
 import { Badge, day, dueText, Facts, relative } from "../ui";
@@ -44,20 +45,7 @@ export default function CaseUscis({ c, state }: { c: Case; state: State }) {
       </section>
       <StatusHistory c={c} state={state} />
       {rfes.map((r) => (
-        <section key={r.rfe_id} className="card rfe">
-          <div className="card-head">
-            <h2>Request for Evidence</h2>
-            <Badge tone={r.status === "open" ? "red" : "violet"}>{r.status === "open" ? "Open" : `Answered ${day(r.responded_on)}`}</Badge>
-          </div>
-          <Facts
-            rows={[
-              ["Topic", r.topic],
-              ["What USCIS asked", r.issues || "—"],
-              ["Issued", day(r.issued_on)],
-              ["Response due", day(r.response_due)],
-            ]}
-          />
-        </section>
+        <RfeCard key={r.rfe_id} c={c} rfe={r} />
       ))}
     </div>
   );
@@ -147,7 +135,7 @@ function PortalCheck({ c, state, onFeedback }: { c: Case; state: State; onFeedba
             {last.note && <span className="muted"> · {last.note}</span>}
           </>
         ) : (
-          <>Not checked yet since filing on {day(c.stage_entered_on)}.</>
+          <>{c.source === "import" ? `Not checked here yet. Imported on ${day(c.opened_on)}: check it now to start the log.` : `Not checked yet since filing on ${day(c.stage_entered_on)}.`}</>
         )}
       </p>
       {c.side_state === "rfe_received" && (
@@ -384,6 +372,149 @@ function StatusHistory({ c, state }: { c: Case; state: State }) {
             </li>
           ))}
         </ol>
+      )}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- the RFE and its response
+
+function RfeCard({ c, rfe }: { c: Case; rfe: Rfe }) {
+  const { me, rfeEvidence, rfeSent } = useStore();
+  const [item, setItem] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<RfeSent>({ sent_on: TODAY, method: RFE_SEND_METHODS[0], file: "", note: "" });
+  const [tried, setTried] = useState(false);
+  const open = rfe.status === "open";
+  const work = open && canWorkOnRfe(c, me);
+  const canSend = open && canSendRfe(c, me);
+  const evidence = rfe.evidence ?? [];
+  const left = evidence.filter((e) => !e.done).length;
+  const issues = rfeSentProblems(rfe, sent);
+  const daysLeft = daysFromToday(rfe.response_due);
+
+  const add = (event: FormEvent) => {
+    event.preventDefault();
+    if (rfeEvidence(c.case_id, rfe.rfe_id, { add: item })) setItem("");
+  };
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (Object.keys(issues).length) return;
+    if (rfeSent(c.case_id, rfe.rfe_id, sent)) setSending(false);
+  };
+
+  return (
+    <section className="card rfe">
+      <div className="card-head">
+        <h2>Request for Evidence</h2>
+        <Badge tone={open ? "red" : "violet"}>{open ? `Open · due ${relative(daysLeft)}` : `Answered ${day(rfe.responded_on)}`}</Badge>
+      </div>
+      <Facts
+        rows={[
+          ["Topic", rfe.topic],
+          ["What USCIS asked", rfe.issues || "—"],
+          ["Issued", day(rfe.issued_on)],
+          ["Response due", day(rfe.response_due)],
+          ...(!open && rfe.sent_by
+            ? ([
+                ["Response sent", `${day(rfe.responded_on)} by ${personName(rfe.sent_by)}, ${midSentence(rfe.sent_method ?? "")}`],
+                ["Response file", rfe.response_file || "—"],
+              ] as [string, string][])
+            : []),
+        ]}
+      />
+      {rfe.response_note && <p className="note">{rfe.response_note}</p>}
+
+      {(evidence.length > 0 || work) && (
+        <>
+          <h3 className="sub">
+            Evidence for the response {evidence.length > 0 && open && <span className="muted">· {left === 0 ? "all gathered" : `${left} to go`}</span>}
+          </h3>
+          <ul className="evidence">
+            {evidence.map((e, i) => (
+              <li key={`${e.item}-${i}`} className={e.done ? "done" : ""}>
+                <label className="check">
+                  <input type="checkbox" checked={e.done} disabled={!work} onChange={() => rfeEvidence(c.case_id, rfe.rfe_id, { toggle: i })} /> {e.item}
+                </label>
+                <small className="muted">added by {personName(e.by)}</small>
+                {work && (
+                  <button type="button" className="icon-button" aria-label={`Remove ${e.item}`} onClick={() => rfeEvidence(c.case_id, rfe.rfe_id, { remove: i })}>
+                    <X size={14} />
+                  </button>
+                )}
+              </li>
+            ))}
+            {evidence.length === 0 && <li className="muted">Nothing listed yet. Add what the response needs, for example expert letters or an org chart.</li>}
+          </ul>
+          {work && (
+            <form className="add-row" onSubmit={add}>
+              <label htmlFor={`ev-${rfe.rfe_id}`} className="sr-only">
+                Evidence to add
+              </label>
+              <input id={`ev-${rfe.rfe_id}`} value={item} onChange={(ev) => setItem(ev.target.value)} placeholder="e.g. Letter from an independent expert" />
+              <button type="submit" className="button secondary small" disabled={!item.trim()}>
+                <Plus size={14} /> Add
+              </button>
+            </form>
+          )}
+        </>
+      )}
+
+      {open && !work && <p className="fine">The attorney ({personName(c.attorney_id)}) and paralegal ({personName(c.paralegal_id)}) prepare the response.</p>}
+      {canSend && !sending && (
+        <div className="row">
+          <button className="button" onClick={() => setSending(true)}>
+            <Send size={15} /> Record the response as sent
+          </button>
+          {left > 0 && <small className="muted">{left} evidence item{left === 1 ? "" : "s"} not ticked yet.</small>}
+        </div>
+      )}
+      {open && work && !canSend && <p className="fine">The attorney sends the response.</p>}
+      {canSend && sending && (
+        <form className="uscis-form" onSubmit={send} noValidate aria-label="Record the RFE response">
+          <div className="fields">
+            <div className="field">
+              <label htmlFor="rfe-sent_on">Sent on</label>
+              <input
+                id="rfe-sent_on"
+                type="date"
+                autoFocus
+                value={sent.sent_on}
+                max={TODAY}
+                onChange={(ev) => setSent({ ...sent, sent_on: ev.target.value })}
+                aria-invalid={tried && !!issues.sent_on ? true : undefined}
+              />
+              {tried && issues.sent_on && <small className="field-error">{issues.sent_on}</small>}
+            </div>
+            <div className="field">
+              <label htmlFor="rfe-method">How</label>
+              <select id="rfe-method" value={sent.method} onChange={(ev) => setSent({ ...sent, method: ev.target.value })}>
+                {RFE_SEND_METHODS.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="rfe-file">Response file (optional)</label>
+              <input id="rfe-file" type="file" accept=".pdf" onChange={(ev) => setSent({ ...sent, file: ev.target.files?.[0]?.name ?? "" })} />
+              <small className="muted">The sample records the file name only.</small>
+            </div>
+            <div className="field wide">
+              <label htmlFor="rfe-note">Note (optional)</label>
+              <input id="rfe-note" value={sent.note} onChange={(ev) => setSent({ ...sent, note: ev.target.value })} />
+            </div>
+          </div>
+          {sent.sent_on > rfe.response_due && <p className="form-problems">This is after the response due date ({day(rfe.response_due)}).</p>}
+          <div className="row">
+            <button type="button" className="button secondary small" onClick={() => setSending(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="button small">
+              Record as sent
+            </button>
+          </div>
+        </form>
       )}
     </section>
   );
