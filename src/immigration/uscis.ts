@@ -19,7 +19,7 @@ export const USCIS_STATUSES: Record<UscisStatus, { label: string; hint: string }
   case_received: { label: "Case received", hint: "The receipt notice: logs the receipt number and moves the case to USCIS processing" },
   actively_reviewed: { label: "Case is being actively reviewed", hint: "No change to the case" },
   rfe_issued: { label: "Request for Evidence issued", hint: "Opens an RFE for the attorney, with its due date" },
-  rfe_response_received: { label: "Response to RFE received", hint: "Marks the RFE answered" },
+  rfe_response_received: { label: "Response to RFE received", hint: "Records when USCIS received the response" },
   approved: { label: "Case approved", hint: "Moves the case to Decision" },
   denied: { label: "Case denied", hint: "Moves the case to Decision" },
   transferred: { label: "Case transferred to another office", hint: "No change to the case" },
@@ -57,6 +57,14 @@ export function blankUpdate(status: UscisUpdate["status"]): UscisUpdate {
   };
 }
 
+/** The portal status applies to the latest RFE. Older answered records without a sender were already logged from USCIS. */
+function rfeAwaitingReceipt(c: Case, state: State): Rfe | undefined {
+  if (c.stage !== "uscis_processing" || !c.receipt_number) return undefined;
+  const rfe = state.rfes.filter((r) => r.case_id === c.case_id).at(-1);
+  if (rfe?.status === "open" || (rfe?.sent_by && !rfe.response_received_on)) return rfe;
+  return undefined;
+}
+
 /** The statuses that make sense for this case right now. Without a receipt number there's nothing to look up yet. */
 export function statusesFor(c: Case, state: State): UscisStatus[] {
   if (!c.receipt_number) return ["case_received", "other"];
@@ -64,7 +72,7 @@ export function statusesFor(c: Case, state: State): UscisStatus[] {
   return (Object.keys(USCIS_STATUSES) as UscisStatus[]).filter((s) => {
     if (s === "case_received") return false;
     if (s === "rfe_issued") return !openRfe;
-    if (s === "rfe_response_received") return openRfe;
+    if (s === "rfe_response_received") return Boolean(rfeAwaitingReceipt(c, state));
     return true;
   });
 }
@@ -119,6 +127,8 @@ function detailFor(c: Case, u: UscisUpdate): string {
 export function applyUscisUpdate(state: State, caseId: string, u: UscisUpdate, user: User, at: string): State {
   const c = state.cases.find((x) => x.case_id === caseId);
   if (!c) return state;
+  const receivedRfe = u.status === "rfe_response_received" ? rfeAwaitingReceipt(c, state) : undefined;
+  if (u.status === "rfe_response_received" && !receivedRfe) return state;
   const id = `${Date.now()}`;
   const note = u.note.trim();
   const next: State = {
@@ -163,9 +173,11 @@ export function applyUscisUpdate(state: State, caseId: string, u: UscisUpdate, u
     updated.side_state = "rfe_received";
     updated.rfe_due = u.rfe_due;
   }
-  if (u.status === "rfe_response_received") {
+  if (receivedRfe) {
     next.rfes = state.rfes.map((r) =>
-      r.case_id === caseId && r.status === "open" ? { ...r, status: "responded", responded_on: r.responded_on || u.status_date } : r,
+      r === receivedRfe
+        ? { ...r, status: "responded", responded_on: r.responded_on || u.status_date, response_received_on: u.status_date }
+        : r,
     );
     updated.side_state = "rfe_responded";
   }

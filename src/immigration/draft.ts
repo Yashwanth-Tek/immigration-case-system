@@ -191,8 +191,8 @@ export function crossChecks(c: Case, state: State, fields: Record<string, FieldV
 
   if (inUs(c, state)) {
     const until = fields.status_expires;
-    // Once filed, status is judged on the filing date; before that, on today.
-    const filing = c.receipt_date || TODAY;
+    // Older sample records may have a receipt date but no filing date.
+    const filing = c.filed_on || c.receipt_date || TODAY;
     if (until === "D/S") found.push({ check: "status_valid_on_filing", result: "pass", detail: "Duration of status (D/S)" });
     else if (!isDate(until)) found.push({ check: "status_valid_on_filing", result: "warn", detail: "No status end date on the draft" });
     else if (until < filing) found.push({ check: "status_valid_on_filing", result: "fail", detail: `I-94 admit-until ${until} has passed` });

@@ -386,6 +386,7 @@ function RfeCard({ c, rfe }: { c: Case; rfe: Rfe }) {
   const [sent, setSent] = useState<RfeSent>({ sent_on: TODAY, method: RFE_SEND_METHODS[0], file: "", note: "" });
   const [tried, setTried] = useState(false);
   const open = rfe.status === "open";
+  const closedWithoutResponse = open && c.stage === "decision";
   const work = open && canWorkOnRfe(c, me);
   const canSend = open && canSendRfe(c, me);
   const evidence = rfe.evidence ?? [];
@@ -408,7 +409,11 @@ function RfeCard({ c, rfe }: { c: Case; rfe: Rfe }) {
     <section className="card rfe">
       <div className="card-head">
         <h2>Request for Evidence</h2>
-        <Badge tone={open ? "red" : "violet"}>{open ? `Open · due ${relative(daysLeft)}` : `Answered ${day(rfe.responded_on)}`}</Badge>
+        {closedWithoutResponse ? (
+          <Badge tone="grey">Case decided</Badge>
+        ) : (
+          <Badge tone={open ? "red" : "violet"}>{open ? `Open · due ${relative(daysLeft)}` : `Answered ${day(rfe.responded_on)}`}</Badge>
+        )}
       </div>
       <Facts
         rows={[
@@ -422,6 +427,7 @@ function RfeCard({ c, rfe }: { c: Case; rfe: Rfe }) {
                 ["Response file", rfe.response_file || "—"],
               ] as [string, string][])
             : []),
+          ...(rfe.response_received_on ? ([["Received by USCIS", day(rfe.response_received_on)]] as [string, string][]) : []),
         ]}
       />
       {rfe.response_note && <p className="note">{rfe.response_note}</p>}

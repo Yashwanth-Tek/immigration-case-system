@@ -122,14 +122,18 @@ export function applyFiling(state: State, caseId: string, f: FilingInput, user: 
 
 export const RFE_SEND_METHODS = ["Online (USCIS account)", "Courier", "Mail"];
 
+function canActOnRfe(c: Case): boolean {
+  return c.stage === "uscis_processing" && !paused(c);
+}
+
 /** The attorney and the paralegal on the case (and the firm admin) work on the response. */
 export function canWorkOnRfe(c: Case, user: User): boolean {
-  return (canHandleDocs(c, user) || (user.role === "attorney" && c.attorney_id === user.user_id)) && !paused(c);
+  return canActOnRfe(c) && (canHandleDocs(c, user) || (user.role === "attorney" && c.attorney_id === user.user_id));
 }
 
 /** Only the attorney on the case (or the firm admin) sends it. */
 export function canSendRfe(c: Case, user: User): boolean {
-  return (user.role === "firm_admin" || (user.role === "attorney" && c.attorney_id === user.user_id)) && !paused(c);
+  return canActOnRfe(c) && (user.role === "firm_admin" || (user.role === "attorney" && c.attorney_id === user.user_id));
 }
 
 export type EvidenceChange = { add: string } | { toggle: number } | { remove: number };

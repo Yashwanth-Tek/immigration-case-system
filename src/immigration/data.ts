@@ -290,6 +290,7 @@ export type Rfe = {
   evidence?: { item: string; done: boolean; by: string }[];
   sent_by?: string;
   sent_method?: string;
+  response_received_on?: string;
   response_file?: string;
   response_note?: string;
 };
