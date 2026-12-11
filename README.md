@@ -5,6 +5,20 @@ at stage 6, 7 or 8. Staff at the firm get the working screens; the applicant and
 pages. For now the UI runs on **sample data only**. It is not connected to ECM or the workflow engine, and
 nothing leaves the browser. The backend is decided separately.
 
+## Look
+
+One light design system on every screen (`src/styles.css`): a warm ivory canvas (#F5F6F2), white cards with soft
+green-gray borders (#D9E4E3), deep navy text (#122943), teal (#0F766E) for primary actions and deep teal (#075B57)
+for accents and selected states. Page titles are Source Serif 4 at 600 and section headings at 500; everything else is
+Manrope (body 400, list rows 500, buttons and navigation 600). Both fonts are self-hosted from npm
+(`@fontsource-variable/*`), so the app works offline.
+
+Home opens with the "Immigration workspace" hero: large glossy teal, blue and cream ribbons sweep across the right
+side under a dot grid and drift slowly; with the system's reduced-motion setting they don't move at all. The compact **Next deadline** card in the hero's corner shows the
+soonest date still ahead (date tile, what's due, applicant and case) and opens the case; dates already passed are in
+Dates to watch. Work queue and
+Case pipeline sit side by side on wide screens and stack on narrow ones.
+
 ## Run it
 
 ```
@@ -38,7 +52,8 @@ button. Four steps:
    An H-1B extension needs someone in the US in H-1B status.
 3. Team and petition: attorney, paralegal (defaults to you), job title, yearly wage, start and end (end defaults to
    3 years), worksite (defaults to the employer's address), premium processing.
-4. Check and create: the summary, the document checklist and who gets invited.
+4. Review and submit: the summary, the document checklist and who gets invited. The case number is given
+   automatically on Submit, so it isn't shown before then.
 
 The case gets the next number, opens at stage 1 waiting on uploads, and its checklist comes from
 `dummy-data/data/checklists.csv` for the visa type (the I-94 only if the applicant is in the US for O-1A; two expert

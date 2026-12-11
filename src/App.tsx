@@ -1,6 +1,6 @@
 /** The app on sample data, with a "Working as" switch standing in for sign-in. Staff get the firm's screens; the
  * applicant and the employer's signatory get their own pages. */
-import { FlaskConical, RotateCcw, Scale } from "lucide-react";
+import { ChevronDown, FlaskConical, RotateCcw, Scale } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
@@ -9,7 +9,7 @@ import { EMPLOYERS, FIRM, isStaff, ROLES, TODAY, type User, USERS } from "./immi
 import Home from "./immigration/pages/Home";
 import { isOutside } from "./immigration/portal";
 import { useStore } from "./immigration/store";
-import { day, Initials } from "./immigration/ui";
+import { day, Initials, useNarrow } from "./immigration/ui";
 
 const Cases = lazy(() => import("./immigration/pages/Cases"));
 const CasePage = lazy(() => import("./immigration/pages/CasePage"));
@@ -114,6 +114,7 @@ function SampleBanner() {
 
 function TopBar() {
   const { me } = useStore();
+  const { pathname } = useLocation();
   const outside = isOutside(me);
   return (
     <header className="topbar">
@@ -122,13 +123,13 @@ function TopBar() {
           <Scale size={18} />
         </span>
         <span>
-          {FIRM.name.replace(/ LLP$/, "")}
+          {FIRM.name.split(" ")[0]}
           <small>{outside ? "Your immigration case" : "Immigration cases"}</small>
         </span>
       </NavLink>
       <nav className="tabs" aria-label="Main">
         {outside ? (
-          <NavLink to="/" end>
+          <NavLink to="/" className={({ isActive }) => (isActive || pathname.startsWith("/my/") ? "active" : "")} end>
             {me.role === "applicant" ? "My case" : "Our cases"}
           </NavLink>
         ) : (
@@ -142,9 +143,6 @@ function TopBar() {
         )}
       </nav>
       <WorkingAs />
-      <span className="me" aria-hidden="true">
-        <Initials name={me.name} />
-      </span>
     </header>
   );
 }
@@ -159,6 +157,7 @@ function WorkingAs() {
   const staff = USERS.filter(isStaff);
   const applicants = USERS.filter((u) => u.role === "applicant").sort((x, y) => x.name.localeCompare(y.name));
   const signatories = USERS.filter((u) => u.role === "employer_signatory");
+  const narrow = useNarrow();
   const switchTo = (u: User) => {
     const crossing = isOutside(u) !== isOutside(me);
     setMe(u.user_id);
@@ -187,10 +186,16 @@ function WorkingAs() {
         summary.current?.focus();
       }}
     >
-      <summary ref={summary}>
-        Working as <b>{me.name}</b> <span className="muted">· {ROLES[me.role].label}</span>
+      <summary ref={summary} aria-label={`Working as ${me.name}, ${ROLES[me.role].label}. Switch person`}>
+        <Initials name={me.name} />
+        <span className="who">
+          <b>{me.name}</b>
+          <small>{ROLES[me.role].label}</small>
+        </span>
+        <ChevronDown size={15} className="caret" aria-hidden />
       </summary>
       <div className="working-as-menu" role="group" aria-label="Person to work as">
+        <p className="menu-title">Working as (sample sign-in)</p>
         {staff.map((u) => (
           <button key={u.user_id} className={u.user_id === me.user_id ? "on" : ""} aria-pressed={u.user_id === me.user_id} onClick={() => switchTo(u)}>
             <Initials name={u.name} />
@@ -213,7 +218,7 @@ function WorkingAs() {
             <optgroup label="Employer signatories">
               {signatories.map((u) => (
                 <option key={u.user_id} value={u.user_id}>
-                  {u.name} · {EMPLOYERS[u.employer_id]?.name}
+                  {narrow ? u.name : `${u.name} · ${EMPLOYERS[u.employer_id]?.name}`}
                 </option>
               ))}
             </optgroup>

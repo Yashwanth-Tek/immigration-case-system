@@ -1,5 +1,7 @@
 /** Opening a new case: what the form collects, what's wrong with it, and the case, checklist and timeline entry it
  * creates. Checklists come from the templates per visa type (state.templates; the admin can change them). */
+import { US_STATES } from "./admin";
+import { JOB_TEXT, NAME_TEXT, startsSmall } from "./checks";
 import { type Applicant, APPLICANTS, type Case, EMPLOYERS, type Slot, type State, type Template, TODAY, type User, userById, USERS, type VisaType } from "./data";
 
 export const VISA_HINTS: Record<VisaType, string> = {
@@ -130,6 +132,52 @@ export function defaultEnd(start: string): string {
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
+/** Countries: the same, plus commas and brackets, as in "Korea, Republic of". */
+const COUNTRY_TEXT = /^\p{L}[\p{L}\p{M} .,'()-]*$/u;
+
+function nameProblem(value: string, what: string, example: string, required: boolean): string | undefined {
+  const text = value.trim();
+  if (!text) return required ? `Enter the ${what} as on the passport.` : undefined;
+  if (!NAME_TEXT.test(text)) return `Use letters only in the ${what}, no numbers or symbols. Hyphens and apostrophes are fine.`;
+  if (startsSmall(text)) return `Start the ${what} with a capital letter, like ${example}.`;
+  return undefined;
+}
+
+/** A US address ending in the state code and ZIP: everything before them, the state, the ZIP. */
+const ADDRESS_END = /^(.*\S)\s*,?\s+([A-Za-z]{2})\s+(\d{5})(?:-\d{4})?$/;
+const TYPED_DATE = /^\d{2}\/\d{2}\/\d{4}$/;
+
+function dateProblem(value: string, what: string, example: string): string | undefined {
+  if (!value.trim()) return `Enter the ${what} as MM/DD/YYYY.`;
+  if (TYPED_DATE.test(value)) return "There's no such date. Check the month and the day.";
+  if (!isDate(value)) return `Enter the whole date as MM/DD/YYYY, like ${example}.`;
+  return undefined;
+}
+
+/** An address typed over several lines, as one line: "400 Main Street, Suite 210, Austin, TX 78701". */
+export function oneLineAddress(text: string): string {
+  return text
+    .split(/\s*\n\s*/)
+    .map((line) => line.trim().replace(/,$/, ""))
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** What the wage field keeps as it's typed: whole dollars, up to 7 digits, with thousands commas ("125,000"). */
+export function cleanWage(raw: string): string {
+  const digits = raw.split(".")[0].replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
+  return digits ? Number(digits).toLocaleString("en-US") : "";
+}
+
+/** What a phone field keeps as it's typed: digits, spaces, brackets, hyphens and a + at the start. */
+export function cleanPhone(raw: string): string {
+  return raw
+    .replace(/[^\d+()\-\s]/g, "")
+    .trimStart()
+    .replace(/(?!^)\+/g, "")
+    .slice(0, 20);
+}
+
 function yearsBefore(date: string, years: number): string {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y - years, m - 1, d)).toISOString().slice(0, 10);
@@ -147,17 +195,31 @@ export function stepProblems(step: number, input: NewCaseInput, state: State, im
     if (input.applicant_mode === "existing") {
       if (!input.applicant_id) found.applicant_id = "Pick the applicant.";
     } else {
-      if (!input.first_name.trim()) found.first_name = "Enter the first name as on the passport.";
-      if (!input.last_name.trim()) found.last_name = "Enter the last name as on the passport.";
-      if (!isEmail(input.email)) found.email = "Enter an email address. The invitation goes there.";
+      const names: [keyof NewCaseInput, string, string, boolean][] = [
+        ["first_name", "first name", "Maria", true],
+        ["middle_name", "middle name", "Ann", false],
+        ["last_name", "last name", "Silva", true],
+      ];
+      for (const [key, what, example, required] of names) {
+        const problem = nameProblem(input[key] as string, what, example, required);
+        if (problem) found[key] = problem;
+      }
+      if (!isEmail(input.email)) found.email = "Enter an email address, like name@example.com. The invitation goes there.";
       else if (allApplicants(state).some((a) => a.email.toLowerCase() === input.email.trim().toLowerCase()))
         found.email = "An applicant with this email is already in the system. Pick them under Existing applicant.";
-      if (!isDate(input.date_of_birth)) found.date_of_birth = "Enter the date of birth.";
+      const phoneDigits = input.phone.replace(/\D/g, "").length;
+      if (input.phone.trim() && (phoneDigits < 7 || phoneDigits > 15))
+        found.phone = "Enter the phone number with its country code, 7 to 15 digits, like +1 312 555 0100.";
+      const birth = dateProblem(input.date_of_birth, "date of birth", "04/18/1994");
+      if (birth) found.date_of_birth = birth;
       else if (input.date_of_birth > yearsBefore(TODAY, 16) || input.date_of_birth < yearsBefore(TODAY, 90))
         found.date_of_birth = "Check the date of birth: the applicant should be between 16 and 90.";
-      if (!input.citizenship.trim()) found.citizenship = "Enter the country of citizenship.";
-      if (!input.in_us) found.in_us = "Say whether the applicant is in the US now.";
-      else if (input.in_us === "yes" && !input.current_status) found.current_status = "Pick their current status.";
+      const country = input.citizenship.trim();
+      if (!country) found.citizenship = "Enter the country of citizenship.";
+      else if (country.length < 2 || !COUNTRY_TEXT.test(country)) found.citizenship = "Use letters only in the country, like India.";
+      else if (startsSmall(country)) found.citizenship = "Start the country with a capital letter, like India.";
+      if (!input.in_us) found.in_us = "Say whether the applicant lives in the US now.";
+      else if (input.in_us === "yes" && !input.current_status) found.current_status = "Pick their current visa status.";
     }
     const where = whereNow(input, state);
     if (input.visa_type === "H1B_EXT" && where && (!where.inUs || where.status !== "H-1B")) {
@@ -168,13 +230,27 @@ export function stepProblems(step: number, input: NewCaseInput, state: State, im
   if (step === 3) {
     if (userById(input.attorney_id)?.role !== "attorney") found.attorney_id = "Pick the attorney.";
     if (userById(input.paralegal_id)?.role !== "paralegal") found.paralegal_id = "Pick the paralegal.";
-    if (!input.job_title.trim()) found.job_title = "Enter the job title.";
-    const wage = Number(input.annual_wage.replace(/[$,\s]/g, ""));
-    if (!Number.isInteger(wage) || wage <= 0) found.annual_wage = "Enter the yearly wage in whole dollars, e.g. 125000.";
-    if (!input.worksite.trim()) found.worksite = "Enter the worksite address.";
-    if (!isDate(input.requested_start)) found.requested_start = "Enter the start date the employer wants.";
+    const title = input.job_title.trim();
+    if (!title) found.job_title = "Enter the job title, like Software Engineer.";
+    else if (!JOB_TEXT.test(title) || !/\p{L}/u.test(title)) found.job_title = "Use letters, numbers and simple punctuation in the job title, like Data Engineer II.";
+    else if (startsSmall(title)) found.job_title = "Start the job title with a capital letter, like Software Engineer.";
+    const wageText = input.annual_wage.replace(/[$,\s]/g, "");
+    if (!wageText) found.annual_wage = "Enter the yearly wage in US dollars, like 125,000.";
+    else if (!/^\d+$/.test(wageText) || Number(wageText) <= 0) found.annual_wage = "Enter the yearly wage in whole dollars, like 125,000.";
+    else if (Number(wageText) < 20000) found.annual_wage = "That looks like an hourly or monthly figure. Enter the yearly wage, like 125,000.";
+    const address = oneLineAddress(input.worksite);
+    const ending = ADDRESS_END.exec(address);
+    if (!address) found.worksite = "Enter the worksite address.";
+    else if (!ending) found.worksite = "End the address with the state and ZIP code, like Kansas City, MO 64105.";
+    else if (!US_STATES.has(ending[2].toUpperCase())) found.worksite = `${ending[2].toUpperCase()} isn't a US state code. The worksite must be in the US.`;
+    else if (!/\d/.test(ending[1]) || !ending[1].includes(","))
+      found.worksite = "Give the street, city, state and ZIP code, like 905 Main Street, Kansas City, MO 64105.";
+    const start = dateProblem(input.requested_start, "start date", "10/01/2027");
+    if (start) found.requested_start = start;
     else if (!importing && input.requested_start <= TODAY) found.requested_start = "The start date must be after today.";
-    if (!isDate(input.requested_end)) found.requested_end = "Enter the end date.";
+    else if (!importing && input.requested_start > yearsBefore(TODAY, -1)) found.requested_start = "The start date is more than a year away. Check the year.";
+    const end = dateProblem(input.requested_end, "end date", "09/30/2030");
+    if (end) found.requested_end = end;
     else if (!found.requested_start && input.requested_end <= input.requested_start) found.requested_end = "The end date must be after the start date.";
     else if (!found.requested_start && input.requested_end > defaultEnd(input.requested_start)) found.requested_end = "The first period can't be longer than 3 years.";
   }
@@ -258,7 +334,7 @@ export function applyNewCase(state: State, input: NewCaseInput, caseId: string, 
     job_title: input.job_title.trim(),
     soc_code: "",
     annual_wage: Number(input.annual_wage.replace(/[$,\s]/g, "")),
-    worksite: input.worksite.trim(),
+    worksite: oneLineAddress(input.worksite),
     requested_start: input.requested_start,
     requested_end: input.requested_end,
     premium_processing: input.premium_processing,
