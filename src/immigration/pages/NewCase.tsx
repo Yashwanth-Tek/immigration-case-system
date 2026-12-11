@@ -1,7 +1,7 @@
-/** New case: 4 steps (employer and visa, applicant, team and petition, check and create). The case opens at stage 1,
+/** New case: 4 steps (employer and visa, applicant, team and petition, review and submit). The case opens at stage 1,
  * Documents intake, waiting on the applicant's and employer's uploads.
  * Import (firm admin): the same steps plus "Where it is now", for a case already filed before it came to this app. */
-import { ArrowLeft, ArrowRight, Check, Download, Mail, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Mail } from "lucide-react";
 import { type CSSProperties, type FormEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -12,18 +12,28 @@ import {
   blankCase,
   canCreateCase,
   checklistFor,
+  cleanPhone,
+  cleanWage,
   defaultEnd,
-  nextCaseId,
+  oneLineAddress,
   stepProblems,
   US_STATUSES,
   VISA_HINTS,
   whereNow,
 } from "../newCase";
 import { useStore } from "../store";
-import { day, Facts, money } from "../ui";
+import { day, Facts, money, shownDate, typedDate, useNarrow } from "../ui";
 
-const NEW_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Check and create"];
-const IMPORT_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Where it is now", "Check and import"];
+/** Where an applicant lives now, as the applicant dropdown and its detail line say it. */
+function residence(a: { in_us: boolean; current_status: string }): string {
+  return a.in_us ? `US resident (${a.current_status})` : "Lives outside the US";
+}
+
+/** Between the parts of a dropdown option: em spaces, which the browser doesn't squeeze like ordinary spaces. */
+const OPTION_GAP = "\u2003·\u2003";
+
+const NEW_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Review and submit"];
+const IMPORT_STEPS = ["Employer and visa", "Applicant", "Team and petition", "Where it is now", "Review and import"];
 
 export default function NewCase({ importing = false }: { importing?: boolean }) {
   const { state, me, createCase, importCase } = useStore();
@@ -35,10 +45,13 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
   const [input, setInput] = useState<ImportInput>(() => blankImport(blankCase(me)));
   const [step, setStep] = useState(1);
   const [tried, setTried] = useState(false);
+  /** Fields left at least once on this step: their problems show straight away, before Next is pressed. */
+  const [touched, setTouched] = useState<ReadonlySet<keyof ImportInput>>(() => new Set());
   const [saveError, setSaveError] = useState("");
   /** Whether the end date was typed in; until then it follows the start date. */
   const [endTouched, setEndTouched] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const narrow = useNarrow();
 
   if (importing ? !canImport(me) : !canCreateCase(me)) {
     return (
@@ -54,15 +67,18 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
     );
   }
 
+  const picked = input.applicant_mode === "existing" ? allApplicants(state).find((a) => a.applicant_id === input.applicant_id) : undefined;
   const issues: ImportProblems = step <= 3 ? stepProblems(step, input, state, importing) : importing && step === 4 ? importStageProblems(input, state) : {};
   const set = <K extends keyof ImportInput>(key: K, value: ImportInput[K]) => setInput((x) => ({ ...x, [key]: value }));
+  const shows = (name: keyof ImportInput) => (tried || touched.has(name)) && !!issues[name];
   const field = (name: keyof ImportInput) => ({
     id: `nc-${name}`,
-    "aria-invalid": tried && !!issues[name] ? true : undefined,
-    "aria-describedby": tried && issues[name] ? `nc-${name}-error` : undefined,
+    "aria-invalid": shows(name) ? true : undefined,
+    "aria-describedby": shows(name) ? `nc-${name}-error` : undefined,
+    onBlur: () => setTouched((seen) => (seen.has(name) ? seen : new Set(seen).add(name))),
   });
   const error = (name: keyof ImportInput) =>
-    tried && issues[name] ? (
+    shows(name) ? (
       <small className="field-error" id={`nc-${name}-error`}>
         {issues[name]}
       </small>
@@ -81,6 +97,7 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
 
   const go = (to: number) => {
     setTried(false);
+    setTouched(new Set());
     setSaveError("");
     setStep(to);
     window.scrollTo(0, 0);
@@ -125,38 +142,37 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
 
       <form className="card case-form" ref={form} onSubmit={submit} noValidate aria-label={`Step ${step}: ${STEPS[step - 1]}`}>
         {step === 1 && (
-          <>
-            <fieldset className="pick" aria-describedby={tried && issues.employer_id ? "nc-employer_id-error" : undefined}>
-              <legend>Employer (the petitioner)</legend>
-              <div className="pick-grid">
-                {Object.entries(EMPLOYERS).map(([id, e]) => (
-                  <label key={id} className={input.employer_id === id ? "pick-card on" : "pick-card"}>
-                    <input type="radio" name="employer" id={id === Object.keys(EMPLOYERS)[0] ? "nc-employer_id" : undefined} aria-label={e.name} checked={input.employer_id === id} onChange={() => pickEmployer(id)} />
-                    <b>{e.name}</b>
-                    <small className="muted">
-                      {e.city}, {e.state} · {e.employees.toLocaleString("en-US")} employees
-                    </small>
-                    <small className="muted">Signs: {e.signatory}</small>
-                  </label>
+          <div className="fields step-one">
+            <Field label="Employer (the petitioner)" name="employer_id" error={error("employer_id")} wide>
+              <select {...field("employer_id")} value={input.employer_id} onChange={(ev) => pickEmployer(ev.target.value)}>
+                <option value="">Pick the employer</option>
+                {employersAtoZ().map(([id, e]) => (
+                  <option key={id} value={id}>
+                    {e.name}
+                  </option>
                 ))}
-              </div>
-              {error("employer_id")}
-              <p className="fine">A new employer? The firm admin adds it under Admin, Employers.</p>
-            </fieldset>
-            <fieldset className="pick" aria-describedby={tried && issues.visa_type ? "nc-visa_type-error" : undefined}>
-              <legend>Visa type</legend>
-              <div className="pick-grid">
-                {(Object.keys(VISA_TYPES) as VisaType[]).map((v, i) => (
-                  <label key={v} className={input.visa_type === v ? "pick-card on" : "pick-card"}>
-                    <input type="radio" name="visa" id={i === 0 ? "nc-visa_type" : undefined} aria-label={VISA_TYPES[v]} checked={input.visa_type === v} onChange={() => set("visa_type", v)} />
-                    <b>{VISA_TYPES[v]}</b>
-                    <small className="muted">{VISA_HINTS[v]}</small>
-                  </label>
+              </select>
+              {EMPLOYERS[input.employer_id] ? (
+                <small className="muted pick-detail">
+                  {EMPLOYERS[input.employer_id].city}, {EMPLOYERS[input.employer_id].state} · {EMPLOYERS[input.employer_id].employees.toLocaleString("en-US")} employees · Signs:{" "}
+                  {EMPLOYERS[input.employer_id].signatory}
+                </small>
+              ) : (
+                <small className="muted pick-detail">A new employer? The firm admin adds it under Admin, Employers.</small>
+              )}
+            </Field>
+            <Field label="Visa type" name="visa_type" error={error("visa_type")} wide>
+              <select {...field("visa_type")} value={input.visa_type} onChange={(ev) => set("visa_type", ev.target.value as VisaType | "")}>
+                <option value="">Pick the visa type</option>
+                {(Object.keys(VISA_TYPES) as VisaType[]).map((v) => (
+                  <option key={v} value={v}>
+                    {VISA_TYPES[v]}
+                  </option>
                 ))}
-              </div>
-              {error("visa_type")}
-            </fieldset>
-          </>
+              </select>
+              {input.visa_type && <small className="muted pick-detail">{VISA_HINTS[input.visa_type]}</small>}
+            </Field>
+          </div>
         )}
 
         {step === 2 && (
@@ -177,10 +193,11 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
                     <option value="">Pick an applicant</option>
                     {allApplicants(state).map((a) => (
                       <option key={a.applicant_id} value={a.applicant_id}>
-                        {a.last_name}, {a.first_name} · {a.citizenship} · {a.in_us ? `in the US (${a.current_status})` : "outside the US"} · {a.email}
+                        {narrow ? `${a.last_name}, ${a.first_name}` : [`${a.last_name}, ${a.first_name}`, a.citizenship, residence(a)].join(OPTION_GAP)}
                       </option>
                     ))}
                   </select>
+                  {picked && <small className="muted pick-detail">{[picked.citizenship, residence(picked), `Born ${day(picked.date_of_birth)}`].join(" · ")}</small>}
                   {error("applicant_id")}
                   <small className="muted">For someone the firm has worked with before, for example an extension or a new employer.</small>
                 </div>
@@ -188,38 +205,36 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
             ) : (
               <div className="fields">
                 <Field label="First name" name="first_name" error={error("first_name")}>
-                  <input {...field("first_name")} autoComplete="off" value={input.first_name} onChange={(ev) => set("first_name", ev.target.value)} />
+                  <input {...field("first_name")} autoComplete="off" maxLength={40} value={input.first_name} onChange={(ev) => set("first_name", ev.target.value)} placeholder="As on the passport" />
                 </Field>
-                <Field label="Middle name (optional)" name="middle_name">
-                  <input id="nc-middle_name" autoComplete="off" value={input.middle_name} onChange={(ev) => set("middle_name", ev.target.value)} />
+                <Field label="Middle name (optional)" name="middle_name" error={error("middle_name")}>
+                  <input {...field("middle_name")} autoComplete="off" maxLength={40} value={input.middle_name} onChange={(ev) => set("middle_name", ev.target.value)} />
                 </Field>
                 <Field label="Last name" name="last_name" error={error("last_name")}>
-                  <input {...field("last_name")} autoComplete="off" value={input.last_name} onChange={(ev) => set("last_name", ev.target.value)} />
+                  <input {...field("last_name")} autoComplete="off" maxLength={40} value={input.last_name} onChange={(ev) => set("last_name", ev.target.value)} placeholder="As on the passport" />
                 </Field>
                 <Field label={importing ? "Email" : "Email (the invitation goes here)"} name="email" error={error("email")}>
-                  <input {...field("email")} type="email" autoComplete="off" value={input.email} onChange={(ev) => set("email", ev.target.value)} placeholder="name@example.com" />
+                  <input {...field("email")} type="email" autoComplete="off" maxLength={80} value={input.email} onChange={(ev) => set("email", ev.target.value.trim())} placeholder="name@example.com" />
                 </Field>
-                <Field label="Phone (optional)" name="phone">
-                  <input id="nc-phone" autoComplete="off" value={input.phone} onChange={(ev) => set("phone", ev.target.value)} />
+                <Field label="Phone (optional)" name="phone" error={error("phone")}>
+                  <input {...field("phone")} type="tel" inputMode="tel" autoComplete="off" value={input.phone} onChange={(ev) => set("phone", cleanPhone(ev.target.value))} placeholder="+1 312 555 0100" />
                 </Field>
                 <Field label="Date of birth" name="date_of_birth" error={error("date_of_birth")}>
-                  <input {...field("date_of_birth")} type="date" value={input.date_of_birth} onChange={(ev) => set("date_of_birth", ev.target.value)} />
+                  <input {...field("date_of_birth")} inputMode="numeric" autoComplete="off" maxLength={10} value={shownDate(input.date_of_birth)} onChange={(ev) => set("date_of_birth", typedDate(ev.target.value))} placeholder="MM/DD/YYYY" />
                 </Field>
                 <Field label="Country of citizenship" name="citizenship" error={error("citizenship")}>
-                  <input {...field("citizenship")} autoComplete="off" value={input.citizenship} onChange={(ev) => set("citizenship", ev.target.value)} />
+                  <input {...field("citizenship")} autoComplete="off" maxLength={56} value={input.citizenship} onChange={(ev) => set("citizenship", ev.target.value)} placeholder="e.g. India" />
                 </Field>
-                <div className="field">
-                  <label htmlFor="nc-in_us">In the US now?</label>
+                <Field label="Resident of the US?" name="in_us" error={error("in_us")} hint="Living in the US now, on a visa such as F-1 or H-1B.">
                   <select {...field("in_us")} value={input.in_us} onChange={(ev) => set("in_us", ev.target.value as ImportInput["in_us"])}>
                     <option value="">Pick one</option>
-                    <option value="yes">Yes, in the US</option>
-                    <option value="no">No, outside the US</option>
+                    <option value="yes">Yes, lives in the US</option>
+                    <option value="no">No, lives outside the US</option>
                   </select>
-                  {error("in_us")}
-                </div>
+                </Field>
                 {input.in_us === "yes" && (
                   <div className="field">
-                    <label htmlFor="nc-current_status">Current status</label>
+                    <label htmlFor="nc-current_status">Current visa status</label>
                     <select {...field("current_status")} value={input.current_status} onChange={(ev) => set("current_status", ev.target.value)}>
                       <option value="">Pick one</option>
                       {US_STATUSES.map((s) => (
@@ -268,27 +283,30 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
               <small className="muted">USCIS answers within 15 business days, for a fee.</small>
             </div>
             <Field label="Job title" name="job_title" error={error("job_title")}>
-              <input {...field("job_title")} value={input.job_title} onChange={(ev) => set("job_title", ev.target.value)} placeholder="e.g. Software Engineer" />
+              <input {...field("job_title")} maxLength={80} value={input.job_title} onChange={(ev) => set("job_title", ev.target.value)} placeholder="e.g. Software Engineer" />
             </Field>
             <Field label="Yearly wage (USD)" name="annual_wage" error={error("annual_wage")}>
-              <input {...field("annual_wage")} inputMode="numeric" value={input.annual_wage} onChange={(ev) => set("annual_wage", ev.target.value)} placeholder="e.g. 125000" />
+              <input {...field("annual_wage")} inputMode="numeric" autoComplete="off" value={input.annual_wage} onChange={(ev) => set("annual_wage", cleanWage(ev.target.value))} placeholder="e.g. 125,000" />
             </Field>
             <Field label="Requested start" name="requested_start" error={error("requested_start")}>
-              <input {...field("requested_start")} type="date" value={input.requested_start} onChange={(ev) => setStart(ev.target.value)} />
+              <input {...field("requested_start")} inputMode="numeric" autoComplete="off" maxLength={10} value={shownDate(input.requested_start)} onChange={(ev) => setStart(typedDate(ev.target.value))} placeholder="MM/DD/YYYY" />
             </Field>
             <Field label="Requested end" name="requested_end" error={error("requested_end")} hint={importing ? "As on the petition." : "Set to 3 years from the start; change it if needed."}>
               <input
                 {...field("requested_end")}
-                type="date"
-                value={input.requested_end}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={10}
+                value={shownDate(input.requested_end)}
                 onChange={(ev) => {
                   setEndTouched(true);
-                  set("requested_end", ev.target.value);
+                  set("requested_end", typedDate(ev.target.value));
                 }}
+                placeholder="MM/DD/YYYY"
               />
             </Field>
-            <Field label="Worksite address" name="worksite" error={error("worksite")} wide>
-              <input {...field("worksite")} value={input.worksite} onChange={(ev) => set("worksite", ev.target.value)} />
+            <Field label="Worksite address" name="worksite" error={error("worksite")} hint="Where the applicant will work: street, city, state and ZIP code." span2>
+              <textarea {...field("worksite")} rows={2} maxLength={200} value={input.worksite} onChange={(ev) => set("worksite", ev.target.value)} placeholder={"905 Main Street, Suite 210\nKansas City, MO 64105"} />
             </Field>
           </div>
         )}
@@ -383,11 +401,11 @@ export default function NewCase({ importing = false }: { importing?: boolean }) 
               </>
             ) : importing ? (
               <>
-                <Download size={15} /> Import as {nextCaseId(state)}
+                <Download size={15} /> Import
               </>
             ) : (
               <>
-                <Plus size={15} /> Create {nextCaseId(state)}
+                <Check size={15} /> Submit
               </>
             )}
           </button>
@@ -404,15 +422,37 @@ function addressOf(employerId: string): string {
 
 const STAGE_ORDER_NUM: Record<string, number> = { submitted_to_uscis: 6, uscis_processing: 7, decision: 8 };
 
-function Field({ label, name, error, hint, wide, children }: { label: string; name: keyof ImportInput; error?: ReactNode; hint?: string; wide?: boolean; children: ReactNode }) {
+function Field({
+  label,
+  name,
+  error,
+  hint,
+  wide,
+  span2,
+  children,
+}: {
+  label: string;
+  name: keyof ImportInput;
+  error?: ReactNode;
+  hint?: string;
+  wide?: boolean;
+  /** Two of the three columns (one column on a phone). */
+  span2?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className={wide ? "field wide" : "field"}>
+    <div className={wide ? "field wide" : span2 ? "field span-2" : "field"}>
       <label htmlFor={`nc-${name}`}>{label}</label>
       {children}
       {error}
       {hint && !error && <small className="muted">{hint}</small>}
     </div>
   );
+}
+
+/** The employers by name, A to Z. */
+function employersAtoZ() {
+  return Object.entries(EMPLOYERS).sort(([, a], [, b]) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 }
 
 // ---------------------------------------------------------------- step 4
@@ -455,7 +495,7 @@ function Summary({ input, state, importing, onEdit }: { input: ImportInput; stat
           rows={[
             ["Name", `${name}${existing ? " (existing)" : " (new)"}`],
             ["Email", email],
-            ["Where now", where.inUs ? `In the US, ${where.status}` : "Outside the US"],
+            ["Resident of the US", where.inUs ? `Yes, ${where.status}` : "No, lives outside the US"],
             ["Date of birth", existing ? day(existing.date_of_birth) : day(input.date_of_birth)],
           ]}
         />
@@ -473,7 +513,7 @@ function Summary({ input, state, importing, onEdit }: { input: ImportInput; stat
             ["Paralegal", userById(input.paralegal_id)?.name],
             ["Job", `${input.job_title.trim()}, ${money(Number(input.annual_wage.replace(/[$,\s]/g, "")))} a year`],
             ["Dates", `${day(input.requested_start)} to ${day(input.requested_end)}`],
-            ["Worksite", input.worksite],
+            ["Worksite", oneLineAddress(input.worksite)],
           ]}
         />
       </section>
@@ -531,7 +571,7 @@ function Summary({ input, state, importing, onEdit }: { input: ImportInput; stat
             {signatoryEmail ? ` (${signatoryEmail})` : ""}, {e?.signatory_title}, to upload the company's documents
           </li>
         </ul>
-        <p className="fine">The sample app doesn't send email. Once sign-in is connected, these go out when the case is created.</p>
+        <p className="fine">The sample app doesn't send email. Once sign-in is connected, these go out when the case is submitted.</p>
       </section>
       )}
     </div>

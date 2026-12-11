@@ -1,3 +1,5 @@
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/source-serif-4";
 import "./styles.css";
 
 import { StrictMode } from "react";
