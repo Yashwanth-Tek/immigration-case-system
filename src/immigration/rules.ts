@@ -15,9 +15,12 @@ import {
   userById,
 } from "./data";
 import { openChecks } from "./draft";
+import { plural } from "./format";
 import { currentReviews } from "./review";
+import { type Waiter, WAITER_LABEL } from "./workflow";
 
-export type Waiter = Role | "uscis" | "nobody";
+export { plural } from "./format";
+export { type Waiter, WAITER_LABEL } from "./workflow";
 
 export type Waiting = { who: Waiter; what: string; tone: Tone };
 
@@ -26,16 +29,6 @@ const REVIEW_STEPS: { role: Role; what: string }[] = [
   { role: "applicant", what: "Applicant check of the draft" },
   { role: "attorney", what: "Attorney approval" },
 ];
-
-export const WAITER_LABEL: Record<Waiter, string> = {
-  firm_admin: "Firm admin",
-  attorney: "Attorney",
-  paralegal: "Paralegal",
-  employer_signatory: "Employer",
-  applicant: "Applicant",
-  uscis: "USCIS",
-  nobody: "Closed",
-};
 
 export function isClosed(c: Case): boolean {
   return c.stage === "decision";
@@ -259,10 +252,6 @@ export function stageCounts(cases: Case[]): Record<Stage, number> {
   const counts = Object.fromEntries(STAGE_ORDER.map((s) => [s, 0])) as Record<Stage, number>;
   for (const c of cases) counts[c.stage]++;
   return counts;
-}
-
-export function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
 export function personName(id: string): string {

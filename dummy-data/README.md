@@ -80,11 +80,14 @@ The visa types are H-1B new (16 cases), H-1B extension (3), L-1A (3) and O-1A (2
 
 ## Rebuilding
 
+Generated tables, manifests, and documents are local fixtures. Build them only when you need the sample workspace.
 You need Python 3.12, Pillow and the Windows fonts. Both scripts use fixed seeds, so they produce the same output every time.
 
-```bash
-python -I scripts/build_tables.py .
-python -I scripts/make_documents.py .
+From the repository root, run these commands.
+
+```sh
+python -I dummy-data/scripts/build_tables.py dummy-data
+python -I dummy-data/scripts/make_documents.py dummy-data
 ```
 
 `make_documents.py` deletes and rebuilds `documents/` on each run. It takes about 2 minutes.

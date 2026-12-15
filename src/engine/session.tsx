@@ -2,7 +2,7 @@
  * call. */
 import { createContext, useContext } from "react";
 
-import type { Role } from "../immigration/data";
+import type { Role } from "../immigration/workflow";
 import type { Identity } from "./api";
 
 export type Session = {

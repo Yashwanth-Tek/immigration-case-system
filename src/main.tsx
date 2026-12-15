@@ -6,29 +6,33 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
-import App from "./App";
 import { startSwingingFavicon } from "./favicon";
-import { StoreProvider } from "./immigration/store";
 
-// `npm run dev:engine` signs in to the firm's tenant and reads from the workflow engine; `npm run dev` is the sample.
-// Read here rather than from engine/api.ts, so editing that file doesn't re-run this one.
-const ENGINE_MODE = import.meta.env.VITE_DATA === "engine";
-const EngineRoot = lazy(() => import("./engine/EngineApp"));
+declare const __LOCAL_SAMPLE__: boolean;
+
+const Workspace = __LOCAL_SAMPLE__
+  ? lazy(() => import("./App").catch(() => ({ default: SampleLoadError })))
+  : lazy(() => import("./engine/EngineApp"));
+
+function SampleLoadError() {
+  return (
+    <main className="content">
+      <div className="card" role="alert">
+        <h1>Couldn’t load sample mode</h1>
+        <p>Set up the local fixtures using the README, then restart the development server.</p>
+      </div>
+    </main>
+  );
+}
 
 startSwingingFavicon();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      {ENGINE_MODE ? (
-        <Suspense fallback={<p role="status">Loading…</p>}>
-          <EngineRoot />
-        </Suspense>
-      ) : (
-        <StoreProvider>
-          <App />
-        </StoreProvider>
-      )}
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <Workspace />
+      </Suspense>
     </BrowserRouter>
   </StrictMode>,
 );

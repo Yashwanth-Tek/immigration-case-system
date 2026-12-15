@@ -7,7 +7,10 @@
     "dev": "vite",
     "dev:engine": "vite --mode engine --port 5186",
     "build": "tsc -p tsconfig.json && vite build",
-    "typecheck": "tsc -p tsconfig.json"
+    "build:cloud": "tsc -p tsconfig.json && tsx infra/bin/build.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p infra/tsconfig.json",
+    "test:infra": "tsx --test infra/test/*.test.ts",
+    "cdk": "cdk"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
@@ -19,9 +22,14 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "aws-cdk": "^2.1150.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vite": "^8.3.5"
   }

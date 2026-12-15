@@ -3,7 +3,7 @@
  * doesn't carry (RFE, I-94 and passport dates) isn't shown. */
 import { useEffect, useState } from "react";
 
-import { type Role, type Stage, STAGE_ORDER, STAGES, type Tone } from "../immigration/data";
+import { type Role, type Stage, STAGE_ORDER, STAGES, type Tone } from "../immigration/workflow";
 import { type EngineCase, listCases, WAITING_LABEL } from "./api";
 import { type Loaded, useSession } from "./session";
 

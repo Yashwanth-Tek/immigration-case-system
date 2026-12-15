@@ -3,10 +3,10 @@
 import { AlarmClock, AlertTriangle, ArrowRight, ArrowUpRight, CalendarClock, Inbox, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { SIDE_STATES, STAGE_ORDER, STAGES } from "../immigration/data";
 import { Ribbons } from "../immigration/Ribbons";
-import { plural } from "../immigration/rules";
+import { plural } from "../immigration/format";
 import { day, relative } from "../immigration/ui";
+import { SIDE_STATES, STAGE_ORDER, STAGES } from "../immigration/workflow";
 import { CASE_TYPES, type EngineCase, FIRM_GROUPS, WAITING_LABEL } from "./api";
 import { type CaseDate, datesOf, hasOpenRfe, isOpen, stageCounts, today, useCases, waitingFor, waitsOn, waitsOnMe } from "./cases";
 import { useSession } from "./session";
