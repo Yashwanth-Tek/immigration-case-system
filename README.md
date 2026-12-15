@@ -1,9 +1,9 @@
 # Immigration Case System (UI)
 
-The screens for immigration cases: 8 stages from documents intake to the USCIS decision, plus cases imported
-at stage 6, 7 or 8. Staff at the firm get the working screens; the applicant and the employer's signatory get their own
-pages. For now the UI runs on **sample data only**. It is not connected to ECM or the workflow engine, and
-nothing leaves the browser. The backend is decided separately.
+The Immigration Case System UI follows cases through eight stages, from document intake to the USCIS decision.
+**Sample mode** demonstrates the full workflow with synthetic cases and separate views for firm staff, applicants,
+and employer signatories. **Engine mode** connects to a firm's ECM tenant and workflow engine for sign-in, the
+dashboard, the case list, case creation, and firm setup.
 
 ## Look
 
@@ -11,22 +11,28 @@ One light design system on every screen (`src/styles.css`): a warm ivory canvas 
 green-gray borders (#D9E4E3), deep navy text (#122943), teal (#0F766E) for primary actions and deep teal (#075B57)
 for accents and selected states. Page titles are Source Serif 4 at 600 and section headings at 500; everything else is
 Manrope (body 400, list rows 500, buttons and navigation 600). Both fonts are self-hosted from npm
-(`@fontsource-variable/*`), so the app works offline.
+(`@fontsource-variable/*`).
 
 Home opens with the "Immigration workspace" hero: large glossy teal, blue and cream ribbons sweep across the right
-side under a dot grid and drift slowly; with the system's reduced-motion setting they don't move at all. The compact **Next deadline** card in the hero's corner shows the
-soonest date still ahead (date tile, what's due, applicant and case) and opens the case; dates already passed are in
-Dates to watch. Work queue and
-Case pipeline sit side by side on wide screens and stack on narrow ones.
+side under a dot grid and drift slowly. With the system's reduced-motion setting, the ribbons stay still. The
+**Next deadline** card shows the next upcoming date, what's due, the applicant, and the case. Work queue and Case
+pipeline sit side by side on wide screens and stack on narrow ones.
 
-## Run it
+## Run locally
 
-```
+Install dependencies once from the repository root.
+
+```sh
 npm install
+```
+
+### Sample mode
+
+```sh
 npm run dev
 ```
 
-Then open http://localhost:5185.
+Open [localhost:5185](http://localhost:5185). Sample mode runs entirely in the browser.
 
 - **Working as** (top right) stands in for sign-in. Pick a person at the firm: Grace Lin (firm admin), Daniel Brooks
   or Maria Alvarez (attorneys), Tom Becker or Aisha Rahman (paralegals). Home shows what's waiting on that person.
@@ -34,7 +40,38 @@ Then open http://localhost:5185.
 - Changes are saved in this browser. **Reset sample data** in the yellow banner puts the sample back.
 - Dates count from the sample's "today", 12/08/2026, so deadlines stay the same whatever the real date is.
 
-## What's here (Phase 1)
+### Engine mode
+
+Engine mode requires reachable ECM and workflow engine APIs, an ECM tenant configured for Cognito sign-in, and a
+user account in that tenant. Create `.env.engine` in the repository root and replace the placeholder values with
+your development API base URLs and tenant slug. Keep this file local. `VITE_*` values are visible in the browser,
+so use these settings for public configuration only.
+
+```dotenv
+VITE_DATA=engine
+VITE_ECM_API_URL=https://ecm.example.com
+VITE_ENGINE_API_URL=https://workflow.example.com
+VITE_TENANT=your-tenant-slug
+```
+
+```sh
+npm run dev:engine
+```
+
+Open [localhost:5186](http://localhost:5186) and sign in with your tenant account. A page reload requires signing in
+again because the authentication session is held in memory.
+
+| Screen | Connected functionality |
+|---|---|
+| Home `/` | Dashboard with case counts, work queues, and upcoming dates from the workflow engine. |
+| Cases `/cases` | Case list with filters linked from the dashboard. |
+| New case `/cases/new` | Paralegals open cases using an active checklist and an assigned attorney. The workflow engine starts document intake and invites the applicant and employer signatory. |
+| Admin `/admin` | Firm admins manage ECM groups and people and set up and activate workflow engine checklists. |
+
+For development checks, run `npm run typecheck` to check TypeScript or `npm run build` to check TypeScript and
+build the default sample-mode bundle into `dist/`.
+
+## Sample workflows
 
 | Screen | What it shows |
 |---|---|
@@ -168,8 +205,10 @@ dummy-data/                  the synthetic dataset (copied from Downloads\Immigr
   manifest.json              each file's type, case, slot and the fields read from it (the answer key)
   scripts/                   rebuild the dataset: build_tables.py, then make_documents.py
 src/
-  main.tsx, App.tsx          entry, top bar, Working as, routes
+  main.tsx                   entry point and mode selection
+  App.tsx                    sample-mode routes, top bar and Working as menu
   styles.css                 the look (navy and teal, white cards on a warm page)
+  engine/                    ECM sign-in, API client, connected workspace and firm setup
   immigration/
     data.ts                  the case model (stages, side states, roles) and the sample data loader
     csv.ts                   reads the CSV tables
@@ -189,11 +228,11 @@ src/
                              tab), NewCase (also import), DocActions, Portal, Admin
 ```
 
-## Next phase
+## Engine integration scope
 
-Phases 1 to 6 are done on sample data. What's left is Phase 7, once the backend is agreed: real sign-in and uploads
-through ECM, reading fields from the uploaded files, real e-signatures, filling the official I-129 PDF, and case data
-from the workflow engine.
+Case details, participant portals, document upload and review, I-129 drafting, signing, filing, and USCIS tracking
+are available in sample mode. ECM document uploads and field extraction, e-signatures, and generation of the
+official I-129 PDF are pending integrations.
 
 Everything in `dummy-data/` is made up, and so are the earlier portal checks in `SAMPLE_CHECKS` (data.ts): receipt numbers start with TST, FEINs start with 00-, phone numbers are
 555-01xx, and email addresses are on example.com.
