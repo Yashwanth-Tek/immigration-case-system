@@ -2,8 +2,10 @@
 import { Check } from "lucide-react";
 import { type ReactNode, useCallback, useSyncExternalStore } from "react";
 
-import { type Case, SIDE_STATES, STAGE_ORDER, STAGES, type Tone } from "./data";
-import { type Deadline, plural, type Waiting, WAITER_LABEL } from "./rules";
+import type { Case } from "./data";
+import { plural } from "./format";
+import type { Deadline, Waiting } from "./rules";
+import { SIDE_STATES, STAGE_ORDER, STAGES, type Tone, WAITER_LABEL } from "./workflow";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

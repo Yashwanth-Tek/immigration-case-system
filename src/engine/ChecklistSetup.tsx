@@ -3,7 +3,7 @@
 import { CheckCircle2, ListChecks } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { plural } from "../immigration/rules";
+import { plural } from "../immigration/format";
 import { Badge } from "../immigration/ui";
 import { CASE_TYPES, type Checklist, createChecklist, listChecklists, setChecklistActive } from "./api";
 import { STANDARD_CHECKLISTS } from "./checklists";

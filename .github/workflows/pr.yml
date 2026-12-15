@@ -1,0 +1,63 @@
+# Pull request checks: types, the infra's tests, dependency audit, secrets (gitleaks), the build, and per env cdk
+# synth with checkov, as in the ECM web app. No AWS access is needed for any of them.
+name: pr
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:infra
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build:cloud -- dev
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the whole history, for gitleaks
+      - name: gitleaks
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --redact --no-banner -v
+
+  # cdk synth for each enabled env, then checkov on its template. Skipped checks and their reasons: .checkov.yaml.
+  synth:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, stg, prd]
+    name: synth ${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: synth and check
+        run: |
+          if npx tsx -e "import { getStages } from './infra/lib/stages'; getStages('${{ matrix.env }}')" 2>/dev/null; then
+            npm run build:cloud -- ${{ matrix.env }}
+            python -m venv /tmp/checkov && /tmp/checkov/bin/pip install "checkov>=3,<4"
+            npx cdk synth --quiet -c env=${{ matrix.env }} -o cdk.out.${{ matrix.env }}
+            /tmp/checkov/bin/checkov -d cdk.out.${{ matrix.env }} --config-file .checkov.yaml
+          else echo "${{ matrix.env }} is disabled"; fi

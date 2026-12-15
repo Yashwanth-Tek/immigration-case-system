@@ -3,9 +3,9 @@
 import { Plus } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { SIDE_STATES, STAGE_ORDER, STAGES } from "../immigration/data";
-import { plural } from "../immigration/rules";
+import { plural } from "../immigration/format";
 import { Badge, day } from "../immigration/ui";
+import { SIDE_STATES, STAGE_ORDER, STAGES } from "../immigration/workflow";
 import { CASE_TYPES, WAITING_LABEL } from "./api";
 import { caseFilter, useCases } from "./cases";
 import { useSession } from "./session";

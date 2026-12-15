@@ -1,6 +1,6 @@
 /** Engine mode's calls: the firm's sign-in settings and who someone is come from ECM; cases come from the workflow
  * engine. Both take the signed-in person's access token, and neither keeps it. */
-import type { Role, Stage } from "../immigration/data";
+import type { Role, Stage } from "../immigration/workflow";
 
 const env = import.meta.env;
 const ECM_API_URL = String(env.VITE_ECM_API_URL ?? "").replace(/\/+$/, "");
@@ -81,7 +81,9 @@ export class ApiError extends Error {
 }
 
 export async function loadLoginConfig(): Promise<LoginConfig> {
-  if (!ECM_API_URL || !TENANT) throw new ApiError("VITE_ECM_API_URL and VITE_TENANT must be set in .env.engine.", 0);
+  if (!ECM_API_URL || !ENGINE_API_URL || !TENANT) {
+    throw new ApiError("Set VITE_ECM_API_URL, VITE_ENGINE_API_URL, and VITE_TENANT before starting or building engine mode.", 0);
+  }
   return call<LoginConfig>(`${ECM_API_URL}/v1/tenants/${encodeURIComponent(TENANT)}/login-config`, null);
 }
 

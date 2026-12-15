@@ -1,9 +1,9 @@
 # Immigration Case System (UI)
 
 The Immigration Case System UI follows cases through eight stages, from document intake to the USCIS decision.
-**Sample mode** demonstrates the full workflow with synthetic cases and separate views for firm staff, applicants,
+**Sample mode** demonstrates the workflow locally with synthetic cases and separate views for firm staff, applicants,
 and employer signatories. **Engine mode** connects to a firm's ECM tenant and workflow engine for sign-in, the
-dashboard, the case list, case creation, and firm setup.
+dashboard, the case list, case creation, and firm setup. Production builds use engine mode.
 
 ## Look
 
@@ -28,6 +28,9 @@ npm install
 
 ### Sample mode
 
+Use the fixtures already in your local `dummy-data/` directory or [generate them locally](dummy-data/README.md#rebuilding)
+before starting the sample server. Git ignores the generated tables, manifests, and documents.
+
 ```sh
 npm run dev
 ```
@@ -48,7 +51,6 @@ your development API base URLs and tenant slug. Keep this file local. `VITE_*` v
 so use these settings for public configuration only.
 
 ```dotenv
-VITE_DATA=engine
 VITE_ECM_API_URL=https://ecm.example.com
 VITE_ENGINE_API_URL=https://workflow.example.com
 VITE_TENANT=your-tenant-slug
@@ -68,8 +70,49 @@ again because the authentication session is held in memory.
 | New case `/cases/new` | Paralegals open cases using an active checklist and an assigned attorney. The workflow engine starts document intake and invites the applicant and employer signatory. |
 | Admin `/admin` | Firm admins manage ECM groups and people and set up and activate workflow engine checklists. |
 
-For development checks, run `npm run typecheck` to check TypeScript or `npm run build` to check TypeScript and
-build the default sample-mode bundle into `dist/`.
+### Production build
+
+Set `VITE_ECM_API_URL`, `VITE_ENGINE_API_URL`, and `VITE_TENANT` in the build environment or in a local
+`.env.production.local` file. Then run `npm run build` and deploy the contents of `dist/`.
+
+The production bundle uses the connected workspace. The build works without local fixtures and excludes the sample
+workspace, fixture tables, manifests, and documents. Run `npm run typecheck` for a standalone TypeScript check.
+
+## Deploying to AWS
+
+Deployed the same way as the ECM web app (the lending screens, `aidefinitive-ecm-web`): a private S3 bucket served by
+CloudFront with a WAF, its own certificate and address, and the infrastructure in TypeScript CDK (`infra/`).
+
+```
+browser ──► https://immigration.dev.ecm.distrupturs.com  (CloudFront, WAF, security headers)
+              /assets/*     the built app, cached for a year
+              other paths   index.html (the app routes in the browser)
+            ──► ECM's API      https://api.dev.ecm.distrupturs.com        sign-in details, people, groups
+            ──► Cognito        the tenant's user pool                      sign-in
+            ──► the engine     https://workflows.dev.ecm.distrupturs.com  immigration cases
+```
+
+```
+npm run build:cloud -- dev          # dist/ for dev, with dev's addresses and tenant from infra/lib/stages.ts
+npm run test:infra                  # the stack's tests
+npx cdk synth -c env=dev            # after build:cloud; no AWS access needed
+npx cdk deploy -c env=dev           # needs AWS credentials for account 448592647491
+```
+
+`infra/lib/stages.ts` holds each environment's account, region and firm (`legal-service` in dev); only dev is switched
+on. GitHub Actions run it: `pr.yml` checks every pull request (types, the stack's tests, audit, gitleaks, build, cdk
+synth + checkov), and `deploy.yml` deploys dev, then stg, then prd after a merge to main passes.
+
+Before the first deploy (each needs the platform team or someone with AWS access):
+
+1. **A deploy role** for this repository, like the ECM web app's `ecm-web-deploy-dev` (GitHub OIDC, made by
+   aidefinitive-ecm's `infra/bootstrap_github.sh`), with its ARN in `AWS_DEPLOY_ROLE_DEV` in `deploy.yml`. Until
+   then the deploy job builds and stops. The account must be CDK-bootstrapped in us-east-1 (it already is for ECM).
+2. **The engine must accept this address**: add `https://immigration.dev.ecm.distrupturs.com` to `webOrigins` in
+   aidefinitive-workflows' `infra/config/stages.json` and redeploy the engine. Without it every case call is refused.
+3. **The engine must hold the firm**: run `register_tenant` against the dev engine's database for `legal-service`
+   with the Case participants group id, and set `IMMIGRATION_PORTAL_URL` to this address for the email buttons.
+4. **Deploy order** for an environment: ECM, then the workflow engine, then this app.
 
 ## Sample workflows
 
@@ -199,10 +242,10 @@ The firm admin's **Admin** tab (`admin.ts`, `pages/Admin.tsx`):
 ## Where things are
 
 ```
-dummy-data/                  the synthetic dataset (copied from Downloads\Immigration Dummy Data)
-  data/dataset.json, *.csv   cases, people, checklists, events, reviews, envelopes, USCIS events, RFEs, drafts
-  documents/                 159 watermarked sample files, served at the site root by vite.config.ts
-  manifest.json              each file's type, case, slot and the fields read from it (the answer key)
+dummy-data/                  local sample fixtures and tools
+  data/                      generated cases, people, checklists, events, reviews, envelopes, USCIS events, RFEs, drafts
+  documents/                 generated sample files served by the local sample server
+  manifest.json              generated metadata for sample files and their extracted fields
   scripts/                   rebuild the dataset: build_tables.py, then make_documents.py
 src/
   main.tsx                   entry point and mode selection
@@ -210,7 +253,8 @@ src/
   styles.css                 the look (navy and teal, white cards on a warm page)
   engine/                    ECM sign-in, API client, connected workspace and firm setup
   immigration/
-    data.ts                  the case model (stages, side states, roles) and the sample data loader
+    workflow.ts              stage, status, and role definitions shared by both modes
+    data.ts                  the sample case model and local fixture loader
     csv.ts                   reads the CSV tables
     rules.ts                 what a case is waiting on, dates to watch, USCIS checks due, draft cross-checks
     draft.ts                 the I-129 fields and their sources, cross-checks, what blocks review

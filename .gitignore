@@ -1,5 +1,12 @@
 node_modules/
 dist/
 .env
+.env.engine
+.env.*.local
+dummy-data/data/
+dummy-data/documents/
+dummy-data/manifest.csv
+dummy-data/manifest.json
 *.tsbuildinfo
 __pycache__/
+cdk.out*/

@@ -8,7 +8,7 @@ import { isAdmin } from "./immigration/admin";
 import { EMPLOYERS, FIRM, isStaff, ROLES, TODAY, type User, USERS } from "./immigration/data";
 import Home from "./immigration/pages/Home";
 import { isOutside } from "./immigration/portal";
-import { useStore } from "./immigration/store";
+import { StoreProvider, useStore } from "./immigration/store";
 import { day, Initials, useNarrow } from "./immigration/ui";
 import { ScalesLogo } from "./ScalesLogo";
 
@@ -20,6 +20,14 @@ const PortalHome = lazy(() => import("./immigration/pages/Portal").then((m) => (
 const PortalCase = lazy(() => import("./immigration/pages/Portal").then((m) => ({ default: m.PortalCase })));
 
 export default function App() {
+  return (
+    <StoreProvider>
+      <SampleWorkspace />
+    </StoreProvider>
+  );
+}
+
+function SampleWorkspace() {
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);

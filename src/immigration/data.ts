@@ -1,64 +1,11 @@
-/** The immigration case model and the sample data it starts from (dummy-data/, all synthetic).
- * Everything the screens show comes from here; store.tsx keeps a working copy in this browser. */
-import manifestJson from "../../dummy-data/manifest.json";
-import dataset from "../../dummy-data/data/dataset.json";
-import checklistsCsv from "../../dummy-data/data/checklists.csv?raw";
-import envelopesCsv from "../../dummy-data/data/signature_envelopes.csv?raw";
-import reviewsCsv from "../../dummy-data/data/reviews.csv?raw";
-import stageEventsCsv from "../../dummy-data/data/stage_events.csv?raw";
+/** The sample case model and its local fixtures. store.tsx keeps a working copy in the browser. */
 import { parseCsv } from "./csv";
+import { type Role, type SideState, type Stage, STAGE_ORDER, type Tone } from "./workflow";
 
-// ---------------------------------------------------------------- stages
-
-export type Stage =
-  | "documents_intake"
-  | "forms_filled"
-  | "under_review"
-  | "sent_for_signing"
-  | "signed"
-  | "submitted_to_uscis"
-  | "uscis_processing"
-  | "decision";
-
-export const STAGE_ORDER: Stage[] = [
-  "documents_intake",
-  "forms_filled",
-  "under_review",
-  "sent_for_signing",
-  "signed",
-  "submitted_to_uscis",
-  "uscis_processing",
-  "decision",
-];
-
-export const STAGES: Record<Stage, { label: string; short: string; hint: string }> = {
-  documents_intake: { label: "Documents intake", short: "Intake", hint: "Applicant and employer upload the checklist" },
-  forms_filled: { label: "Forms filled", short: "Forms", hint: "The I-129 draft is filled from the documents" },
-  under_review: { label: "Under review", short: "Review", hint: "Paralegal, applicant, then attorney check the draft" },
-  sent_for_signing: { label: "Sent for signing", short: "Signing", hint: "One envelope per signer" },
-  signed: { label: "Signed", short: "Signed", hint: "Ready to file with USCIS" },
-  submitted_to_uscis: { label: "Submitted to USCIS", short: "Filed", hint: "Waiting for the receipt notice" },
-  uscis_processing: { label: "USCIS processing", short: "USCIS", hint: "Status checks, RFE if one comes" },
-  decision: { label: "Decision", short: "Decision", hint: "Approved or denied" },
-};
-
-/** States a case can be in on top of its stage. */
-export type SideState = "" | "needs_revision" | "on_hold" | "rfe_received" | "rfe_responded" | "approved" | "denied";
-
-export const SIDE_STATES: Record<Exclude<SideState, "">, { label: string; tone: Tone }> = {
-  needs_revision: { label: "Needs revision", tone: "amber" },
-  on_hold: { label: "On hold", tone: "grey" },
-  rfe_received: { label: "RFE received", tone: "red" },
-  rfe_responded: { label: "RFE answered", tone: "violet" },
-  approved: { label: "Approved", tone: "green" },
-  denied: { label: "Denied", tone: "red" },
-};
-
-export type Tone = "blue" | "amber" | "green" | "red" | "violet" | "grey" | "teal";
+export { SIDE_STATES, STAGE_ORDER, STAGES } from "./workflow";
+export type { Role, SideState, Stage, Tone } from "./workflow";
 
 // ---------------------------------------------------------------- people
-
-export type Role = "firm_admin" | "attorney" | "paralegal" | "employer_signatory" | "applicant";
 
 export const ROLES: Record<Role, { label: string; group: string }> = {
   firm_admin: { label: "Firm admin", group: "Firm admins" },
@@ -348,11 +295,44 @@ export type State = {
 
 // ---------------------------------------------------------------- sample data
 
+type SampleDataset = {
+  today: string;
+  firm: { name: string; email_domain: string };
+  users: User[];
+  employers: Record<string, Employer>;
+  applicants: Record<string, Applicant>;
+  doc_labels: Record<string, string>;
+  cases: Case[];
+  checklist: Slot[];
+  uscis_events: UscisEvent[];
+  rfes: Rfe[];
+  form_drafts: FormDraft[];
+};
+
+// Fresh checkouts can build engine mode without any generated fixtures.
+const fixtures = import.meta.glob<string>(
+  ["../../dummy-data/manifest.json", "../../dummy-data/data/dataset.json", "../../dummy-data/data/{checklists,reviews,signature_envelopes,stage_events}.csv"],
+  { eager: true, query: "?raw", import: "default" },
+);
+
+function localFixture(path: string): string {
+  const contents = fixtures[`../../dummy-data/${path}`];
+  if (contents === undefined) throw new Error(`Missing local sample fixture: ${path}`);
+  return contents;
+}
+
+const dataset: SampleDataset = JSON.parse(localFixture("data/dataset.json"));
+const manifest: CaseDoc[] = JSON.parse(localFixture("manifest.json"));
+const checklistsCsv = localFixture("data/checklists.csv");
+const envelopesCsv = localFixture("data/signature_envelopes.csv");
+const reviewsCsv = localFixture("data/reviews.csv");
+const stageEventsCsv = localFixture("data/stage_events.csv");
+
 /** The sample data was built for this day; deadlines and "days ago" count from it, not from the real clock. */
 export const TODAY: string = dataset.today;
 export const FIRM = dataset.firm;
-const SAMPLE_USERS = dataset.users as User[];
-const SAMPLE_EMPLOYERS = dataset.employers as unknown as Record<string, Employer>;
+const SAMPLE_USERS = dataset.users;
+const SAMPLE_EMPLOYERS = dataset.employers;
 /** Everyone and every employer: the sample's, plus any the firm admin added (kept in step by syncAdded). */
 export const USERS: User[] = [...SAMPLE_USERS];
 export const EMPLOYERS: Record<string, Employer> = { ...SAMPLE_EMPLOYERS };
@@ -364,8 +344,8 @@ export function syncAdded(state: State): void {
   for (const key of Object.keys(EMPLOYERS)) if (!(key in SAMPLE_EMPLOYERS)) delete EMPLOYERS[key];
   for (const { employer_id, ...e } of state.addedEmployers) if (!(employer_id in SAMPLE_EMPLOYERS)) EMPLOYERS[employer_id] = e;
 }
-export const APPLICANTS = dataset.applicants as unknown as Record<string, Applicant>;
-export const DOC_LABELS = dataset.doc_labels as Record<string, string>;
+export const APPLICANTS = dataset.applicants;
+export const DOC_LABELS = dataset.doc_labels;
 
 /** Earlier portal checks on the filed cases. Made up for the sample (the dataset has none), so "Status checks due" has something to show. */
 const SAMPLE_CHECKS: StatusCheck[] = [
@@ -377,15 +357,15 @@ const SAMPLE_CHECKS: StatusCheck[] = [
 
 export function seedState(): State {
   return structuredClone({
-    cases: dataset.cases as unknown as Case[],
-    checklist: dataset.checklist as Slot[],
-    docs: (manifestJson as unknown as CaseDoc[]).filter((d) => d.case_id !== ""),
+    cases: dataset.cases,
+    checklist: dataset.checklist,
+    docs: manifest.filter((d) => d.case_id !== ""),
     events: parseCsv(stageEventsCsv) as unknown as StageEvent[],
     reviews: parseCsv(reviewsCsv).map((r) => ({ ...r, step: Number(r.step) })) as unknown as Review[],
     envelopes: parseCsv(envelopesCsv) as unknown as Envelope[],
-    uscis: dataset.uscis_events as UscisEvent[],
-    rfes: dataset.rfes as Rfe[],
-    drafts: dataset.form_drafts as unknown as FormDraft[],
+    uscis: dataset.uscis_events,
+    rfes: dataset.rfes,
+    drafts: dataset.form_drafts,
     checks: SAMPLE_CHECKS,
     addedApplicants: [],
     templates: parseCsv(checklistsCsv) as unknown as Template[],

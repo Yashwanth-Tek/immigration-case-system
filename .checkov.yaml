@@ -1,0 +1,18 @@
+# Checkov (infrastructure security checks) runs in CI on the synthesized CloudFormation (cdk.out), as in the ECM web
+# app. Each check skipped here is a decision, with its reason. One-resource skips are on the resource itself, as
+# "checkov" metadata in the CDK code (infra/lib/web-stack.ts).
+framework:
+  - cloudformation
+compact: true
+quiet: true
+skip-check:
+  # The only Lambda is CDK's BucketDeployment, which publishes the app once per deploy: no VPC, DLQ or reserved
+  # concurrency.
+  - CKV_AWS_115
+  - CKV_AWS_116
+  - CKV_AWS_117
+  # Its environment holds no secrets.
+  - CKV_AWS_173
+  # Log groups hold no case contents; customer-key encryption is a hardening item, as in aidefinitive-ecm.
+  - CKV_AWS_158
+skip-download: true

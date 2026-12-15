@@ -1,0 +1,91 @@
+# Deploy: after the pr workflow passes on main, deploy dev, then stg, then prd, each in its own GitHub environment
+# (so prd can require approval), the same way as the ECM web app (aidefinitive-ecm-web). A job does nothing until its
+# AWS_DEPLOY_ROLE_<ENV> is set. Deploy after aidefinitive-ecm and aidefinitive-workflows for that env, and only once
+# this app's address is in the workflow engine's webOrigins, or the engine refuses the browser's calls.
+name: deploy
+on:
+  workflow_run:
+    workflows: [pr]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: deploy
+
+env:
+  # Each env's deploy role, taken on with GitHub OIDC. It has to trust this repository; the platform team creates it,
+  # like the ECM web app's ecm-web-deploy-<env> (aidefinitive-ecm's infra/bootstrap_github.sh). "" skips that env's
+  # AWS steps: all of them until the role exists.
+  AWS_DEPLOY_ROLE_DEV: ""
+  AWS_DEPLOY_ROLE_STG: ""
+  AWS_DEPLOY_ROLE_PRD: ""
+
+jobs:
+  dev:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    environment: dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The connected app only: the sample app and its documents aren't in a build (vite.config.ts).
+      - run: npm ci && npm run build:cloud -- dev
+      - if: env.AWS_DEPLOY_ROLE_DEV != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_DEV }}
+          aws-region: us-east-1
+      - if: env.AWS_DEPLOY_ROLE_DEV != ''
+        run: npx cdk deploy --all -c env=dev --require-approval never
+
+  stg:
+    needs: dev
+    environment: stg
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.AWS_DEPLOY_ROLE_STG != ''
+        run: npm ci && npm run build:cloud -- stg
+      - if: env.AWS_DEPLOY_ROLE_STG != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_STG }}
+          aws-region: us-east-1
+      - if: env.AWS_DEPLOY_ROLE_STG != ''
+        run: npx cdk deploy --all -c env=stg --require-approval never
+
+  prd:
+    needs: stg
+    environment: prd
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.AWS_DEPLOY_ROLE_PRD != ''
+        run: npm ci && npm run build:cloud -- prd
+      - if: env.AWS_DEPLOY_ROLE_PRD != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_PRD }}
+          aws-region: us-east-1
+      - if: env.AWS_DEPLOY_ROLE_PRD != ''
+        run: npx cdk deploy --all -c env=prd --require-approval never
