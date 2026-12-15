@@ -239,6 +239,30 @@ textarea {
   color: #fff;
   box-shadow: 0 4px 12px rgba(7, 91, 87, 0.25);
 }
+/* The scales mark: the beam rocks on the post and the pans turn back by the same amount, so they hang level. */
+.scales-logo .scales-beam {
+  transform-box: view-box;
+  transform-origin: 12px 5px;
+  animation: scales-swing 1.6s ease-in-out infinite alternate;
+}
+.scales-logo .scales-pan {
+  transform-box: view-box;
+  animation: scales-swing 1.6s ease-in-out infinite alternate-reverse;
+}
+@keyframes scales-swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scales-logo .scales-beam,
+  .scales-logo .scales-pan {
+    animation: none;
+  }
+}
 .tabs {
   display: flex;
   gap: 4px;

@@ -1,0 +1,643 @@
+/* Engine mode only: the sign-in page, the connection banner and the signed-in person's menu. Everything else uses
+   the app's own styles. */
+
+.engine-banner {
+  background: var(--teal-soft);
+  border-bottom-color: #bfe0d5;
+  color: var(--teal-deep);
+}
+
+/* The sign-in ("Golden hour"): the firm's photo in warm light across the page, a line about the work on the left and
+   the form on a pane of glass on the right. It uses the app's fonts, navy and teal, with gold for the light. It is dark
+   whatever the device is set to. */
+.sign-in {
+  --si-ink: #fff;
+  --si-soft: #c8d4dd;
+  --si-gold: #e7c487;
+  --si-mint: #7ee7d6;
+  --si-field: rgba(5, 14, 27, 0.46);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color-scheme: dark;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
+  grid-template-rows: auto 1fr;
+  column-gap: 28px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(28px, 5.4vw, 96px);
+  background: #0b1d2f;
+  color: var(--si-ink);
+  font: 500 14px/1.5 var(--sans);
+}
+
+/* Behind everything: a blurred copy of the photo so its colours reach the whole page, the photo itself fading out
+   towards the form, moving light, dust, then the navy and teal grade on top. */
+.sign-in-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sign-in-glow {
+  position: absolute;
+  inset: -70px;
+  width: calc(100% + 140px);
+  height: calc(100% + 140px);
+  object-fit: cover;
+  object-position: 60% 50%;
+  filter: blur(48px) saturate(1.5) brightness(0.85);
+}
+.sign-in-photo,
+.sign-in-rays {
+  position: absolute;
+  inset: 0 30% 0 0;
+  overflow: hidden;
+}
+.sign-in-photo {
+  -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent);
+  mask-image: linear-gradient(90deg, #000 58%, transparent);
+}
+.sign-in-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 46%;
+  transform-origin: 66% 42%;
+  filter: saturate(1.22) contrast(1.06) brightness(1.12);
+  animation: sign-in-drift 34s ease-in-out infinite alternate;
+}
+.sign-in-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(205deg, rgba(255, 190, 96, 0.42) 0%, rgba(255, 190, 96, 0) 46%, rgba(8, 70, 84, 0.55) 100%);
+  mix-blend-mode: soft-light;
+}
+.sign-in-rays {
+  mix-blend-mode: screen;
+}
+.sign-in-rays i {
+  position: absolute;
+  top: -30%;
+  left: 46%;
+  width: 13%;
+  height: 170%;
+  background: linear-gradient(180deg, rgba(255, 224, 160, 0), rgba(255, 224, 160, 0.4) 38%, rgba(255, 224, 160, 0) 86%);
+  filter: blur(20px);
+  transform: rotate(27deg);
+  animation: sign-in-ray 9s ease-in-out infinite alternate;
+}
+.sign-in-rays i:nth-child(2) {
+  left: 62%;
+  width: 8%;
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+.sign-in-rays i:nth-child(3) {
+  left: 30%;
+  width: 18%;
+  animation-duration: 15s;
+  animation-delay: -8s;
+}
+.sign-in-dust {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70%;
+  height: 100%;
+}
+.sign-in-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 46% at 64% 30%, rgba(255, 200, 120, 0.2), rgba(255, 200, 120, 0) 72%),
+    radial-gradient(46% 62% at 82% 50%, rgba(22, 160, 144, 0.3), rgba(22, 160, 144, 0) 72%),
+    linear-gradient(180deg, rgba(9, 22, 38, 0.42) 0%, rgba(9, 22, 38, 0) 22%, rgba(9, 22, 38, 0) 46%, rgba(7, 18, 32, 0.88) 100%),
+    linear-gradient(90deg, rgba(7, 91, 87, 0.08) 0%, rgba(10, 44, 66, 0.18) 46%, rgba(9, 40, 62, 0.56) 72%, rgba(8, 28, 50, 0.78) 100%);
+}
+@keyframes sign-in-drift {
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes sign-in-ray {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sign-in-firm {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-top: clamp(20px, 3.6vh, 40px);
+  font: 600 17px/1.1 var(--serif);
+}
+.sign-in-firm > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #15897f, #075b57);
+  box-shadow:
+    0 6px 16px rgba(7, 91, 87, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.sign-in-firm small {
+  display: block;
+  margin-top: 3px;
+  font: 500 11.5px var(--sans);
+  opacity: 0.8;
+}
+.sign-in-copy {
+  grid-area: 2 / 1;
+  align-self: end;
+  min-width: 0;
+  padding-bottom: clamp(34px, 7vh, 76px);
+}
+.sign-in-eyebrow {
+  margin: 0;
+  color: var(--si-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.sign-in-headline {
+  margin: 14px 0 0;
+  font: 600 clamp(36px, 4.6vw, 68px) / 1.03 var(--serif);
+  letter-spacing: -0.018em;
+  text-shadow: 0 2px 30px rgba(4, 11, 22, 0.7);
+}
+.sign-in-headline em {
+  color: var(--si-gold);
+  font-weight: 500;
+}
+
+/* The form sits on glass: the page's light and colour show through it, blurred, so it belongs to the picture. */
+.sign-in-side {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 36px 0;
+}
+.sign-in-box {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 40px 38px 34px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 26px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.1)),
+    rgba(9, 26, 42, 0.3);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow:
+    0 40px 90px rgba(2, 8, 18, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+.sign-in-box::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 38px;
+  left: 38px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(231, 196, 135, 0), var(--si-gold) 30%, #fff3cf 50%, var(--si-gold) 70%, rgba(231, 196, 135, 0));
+}
+.sign-in-box .sign-in-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid rgba(126, 231, 214, 0.34);
+  border-radius: 999px;
+  background: rgba(126, 231, 214, 0.14);
+  color: #bdf5ea;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.sign-in-secure span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+.sign-in h1 {
+  margin: 0 0 8px;
+  color: inherit;
+  font: 600 34px/1.08 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sign-in h1.long {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+.sign-in-box p {
+  margin: 0;
+  color: var(--si-soft);
+}
+.sign-in form {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+.sign-in .field {
+  display: grid;
+  gap: 7px;
+}
+.sign-in label {
+  color: #e8eff3;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.sign-in input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: var(--si-field);
+  color: var(--si-ink);
+  font: 500 15px var(--sans);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.sign-in input::placeholder {
+  color: #a3b3c1;
+  opacity: 1;
+}
+.sign-in input:focus {
+  border-color: #5eead4;
+  background: rgba(5, 14, 27, 0.64);
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.2);
+}
+/* A saved email and password: keep the glass's colours, not the browser's pale ones. */
+.sign-in input:autofill {
+  -webkit-text-fill-color: var(--si-ink);
+  box-shadow: inset 0 0 0 50px #0d2236;
+  caret-color: var(--si-ink);
+}
+.sign-in .password {
+  position: relative;
+}
+.sign-in .password input {
+  padding-right: 48px;
+}
+.sign-in .password input::-ms-reveal {
+  display: none; /* Edge's own eye, beside ours */
+}
+.sign-in .password button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--si-soft);
+}
+.sign-in .password button:hover {
+  color: var(--si-ink);
+}
+.sign-in :is(button, input):focus-visible {
+  outline: 2px solid var(--si-mint);
+  outline-offset: 3px;
+}
+.sign-in .button {
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0f8076, #0d6c65);
+  color: #fff;
+  font: 700 15px/1.35 var(--sans);
+  box-shadow:
+    0 12px 30px rgba(15, 128, 118, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.sign-in .button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0f8076, #0d6c65);
+  box-shadow:
+    0 16px 38px rgba(15, 128, 118, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+.sign-in-box > .button {
+  margin-top: 24px;
+}
+.sign-in .alert.red {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 170, 160, 0.5);
+  border-radius: 12px;
+  background: rgba(104, 26, 22, 0.6);
+  color: #ffe0da;
+}
+.sign-in .fine {
+  margin-top: 18px;
+  font-size: 12.5px;
+}
+
+/* Large screens: everything a size up. */
+@media (min-width: 1600px) and (min-height: 860px) {
+  .sign-in {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 500px);
+  }
+  .sign-in-firm {
+    font-size: 20px;
+  }
+  .sign-in-firm > span {
+    flex-basis: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .sign-in-firm small {
+    font-size: 13px;
+  }
+  .sign-in-eyebrow {
+    font-size: 13.5px;
+  }
+  .sign-in-headline {
+    font-size: clamp(36px, 4.2vw, 84px);
+  }
+  .sign-in-box {
+    width: min(100%, 480px);
+    padding: 46px 44px 40px;
+  }
+  .sign-in-box::before {
+    right: 44px;
+    left: 44px;
+  }
+  .sign-in h1 {
+    font-size: 40px;
+  }
+  .sign-in h1.long {
+    font-size: 32px;
+  }
+  .sign-in-box p {
+    font-size: 15.5px;
+  }
+  .sign-in-box .sign-in-secure {
+    font-size: 12.5px;
+  }
+  .sign-in label,
+  .sign-in .fine {
+    font-size: 13.5px;
+  }
+  .sign-in input {
+    height: 54px;
+    font-size: 16px;
+  }
+  .sign-in .button {
+    min-height: 56px;
+    font-size: 16px;
+  }
+}
+/* Tablets and phones: the photo on top, the glass under it. */
+@media (max-width: 900px) {
+  .sign-in {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 34px;
+  }
+  .sign-in-photo,
+  .sign-in-rays {
+    inset: 0 0 auto;
+    height: max(440px, 52vh);
+  }
+  .sign-in-photo {
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+    mask-image: linear-gradient(180deg, #000 62%, transparent);
+  }
+  .sign-in-dust {
+    width: 100%;
+    height: max(440px, 52vh);
+  }
+  .sign-in-scene::after {
+    background:
+      linear-gradient(180deg, rgba(9, 22, 38, 0.5) 0, rgba(9, 22, 38, 0.1) 110px, rgba(9, 22, 38, 0.46) 290px, rgba(7, 18, 32, 0.8) 470px),
+      linear-gradient(90deg, rgba(7, 91, 87, 0.2), rgba(18, 41, 67, 0.34));
+  }
+  .sign-in-firm {
+    padding: 20px 22px 0;
+  }
+  .sign-in-copy {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(190px, 28vh, 420px);
+    padding: 0 22px;
+  }
+  .sign-in-headline br {
+    display: none;
+  }
+  .sign-in-side {
+    align-self: stretch;
+    justify-content: center;
+    padding: 24px 16px 0;
+  }
+  .sign-in-box {
+    width: min(100%, 460px);
+    padding: 30px 24px 26px;
+  }
+  .sign-in-box::before {
+    right: 24px;
+    left: 24px;
+  }
+  .sign-in input {
+    font-size: 16px; /* under 16px, an iPhone zooms the page when the field is tapped */
+  }
+}
+/* Tablets held upright have room for more of the photo. */
+@media (min-width: 600px) and (max-width: 900px) and (min-height: 900px) {
+  .sign-in-firm,
+  .sign-in-copy {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+  .sign-in-copy {
+    min-height: 36vh;
+  }
+  .sign-in-headline {
+    font-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-in-photo img,
+  .sign-in-rays i {
+    animation: none;
+  }
+}
+
+.signed-in-menu .groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 8px;
+}
+.signed-in-menu .email {
+  padding: 0 8px 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Home: a problem loading the cases, or an account with no firm group yet. */
+.home-alert {
+  margin-top: 0;
+  align-items: center;
+}
+.home-alert .button {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Firm setup: groups and people. Rows stack on phones. */
+.setup {
+  display: grid;
+  gap: 22px;
+}
+.setup .card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.setup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.setup-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.setup-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.setup-table.staff th:not(:first-child),
+.setup-table.staff td:not(:first-child) {
+  text-align: center;
+  width: 120px;
+}
+.setup-table .email {
+  overflow-wrap: anywhere;
+}
+.setup-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.setup-log {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--green);
+}
+.setup-log li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.group-id {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .setup-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .setup-table,
+  .setup-table tbody,
+  .setup-table tr {
+    display: block;
+  }
+  .setup-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .setup-table td,
+  .setup-table.staff td:not(:first-child) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+  .setup-table td:first-child {
+    display: block;
+  }
+  .setup-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+/* ------------------------------------------------------------ form wording
+   In a form, every word of a label, heading, choice or button starts with a capital, and so does the form's own title.
+   Help text, error messages and what people type stay as written. Add "as-written" to anything else that should be
+   left alone, such as a tick box that is a whole sentence. */
+form :is(label, legend, .label-like, h2, h3, select, button, .button),
+.checklist-preview :is(b, li),
+.new-case > h1,
+.sign-in-box > h1 {
+  text-transform: capitalize;
+}
+form :is(label, .label-like) :is(small, .muted, .field-error),
+form .as-written {
+  text-transform: none;
+}
+/* A list of people keeps their names as written; only its empty "Pick…" line is wording. */
+#nc-attorney_user_id:not(:has(option[value=""]:checked)),
+#nc-attorney_user_id option:not([value=""]) {
+  text-transform: none;
+}

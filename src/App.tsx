@@ -1,6 +1,6 @@
 /** The app on sample data, with a "Working as" switch standing in for sign-in. Staff get the firm's screens; the
  * applicant and the employer's signatory get their own pages. */
-import { ChevronDown, FlaskConical, RotateCcw, Scale } from "lucide-react";
+import { ChevronDown, FlaskConical, RotateCcw } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
@@ -10,6 +10,7 @@ import Home from "./immigration/pages/Home";
 import { isOutside } from "./immigration/portal";
 import { useStore } from "./immigration/store";
 import { day, Initials, useNarrow } from "./immigration/ui";
+import { ScalesLogo } from "./ScalesLogo";
 
 const Cases = lazy(() => import("./immigration/pages/Cases"));
 const CasePage = lazy(() => import("./immigration/pages/CasePage"));
@@ -120,7 +121,7 @@ function TopBar() {
     <header className="topbar">
       <NavLink to="/" className="brand">
         <span className="brand-mark">
-          <Scale size={18} />
+          <ScalesLogo />
         </span>
         <span>
           {FIRM.name.split(" ")[0]}
