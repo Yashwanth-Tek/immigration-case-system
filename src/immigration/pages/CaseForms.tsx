@@ -481,14 +481,14 @@ function ReviewAction({ c, state }: { c: Case; state: State }) {
     <div className="review-action">
       {isApplicant && <p className="muted small">The applicant checks the draft on their own page. Record it here only if they answered another way.</p>}
       {isApplicant && (
-        <label className="inline-field">
-          The applicant answered by{" "}
-          <select value={channel} onChange={(event) => setChannel(event.target.value)}>
-            {CHANNELS.map((ch) => (
-              <option key={ch}>{ch}</option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="radio-row">
+          <legend>The applicant answered by</legend>
+          {CHANNELS.map((ch) => (
+            <label key={ch}>
+              <input type="radio" name={`channel-${c.case_id}`} value={ch} checked={channel === ch} onChange={() => setChannel(ch)} /> {ch}
+            </label>
+          ))}
+        </fieldset>
       )}
       {mode === "" ? (
         <span className="row">

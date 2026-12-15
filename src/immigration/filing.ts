@@ -2,7 +2,7 @@
  * case that is already under way somewhere else. */
 import { type Case, type Envelope, type Rfe, type Slot, type Stage, type State, TODAY, type User } from "./data";
 import { canHandleDocs } from "./docs";
-import { allProblems, applicantFor, checklistFor, type NewCaseInput, requestedAction, visaLabel, whereNow } from "./newCase";
+import { allProblems, applicantFor, checklistFor, type NewCaseInput, oneLineAddress, requestedAction, visaLabel, whereNow } from "./newCase";
 import { cleanReceipt } from "./uscis";
 
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
@@ -282,7 +282,7 @@ export function applyImport(state: State, input: ImportInput, caseId: string, us
     job_title: input.job_title.trim(),
     soc_code: "",
     annual_wage: Number(input.annual_wage.replace(/[$,\s]/g, "")),
-    worksite: input.worksite.trim(),
+    worksite: oneLineAddress(input.worksite),
     requested_start: input.requested_start,
     requested_end: input.requested_end,
     premium_processing: input.premium_processing,

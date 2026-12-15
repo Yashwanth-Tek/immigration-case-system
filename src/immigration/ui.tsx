@@ -1,6 +1,6 @@
 /** Small pieces the screens share: badges, the stage bar, dates (always MM/DD/YYYY), money. */
 import { Check } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useSyncExternalStore } from "react";
 
 import { type Case, SIDE_STATES, STAGE_ORDER, STAGES, type Tone } from "./data";
 import { type Deadline, plural, type Waiting, WAITER_LABEL } from "./rules";
@@ -11,6 +11,48 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function day(value: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   return m ? `${m[2]}/${m[3]}/${m[1]}` : value || "—";
+}
+
+/** A date typed as MM/DD/YYYY: digits only, with the slashes put in as the digits come. */
+export function maskDate(raw: string): string {
+  const d = raw.replace(/\D/g, "").slice(0, 8);
+  return d.slice(0, 2) + (d.length > 2 ? `/${d.slice(2, 4)}` : "") + (d.length > 4 ? `/${d.slice(4)}` : "");
+}
+
+/** What a typed date is kept as: YYYY-MM-DD once it's a whole, real date, and the typed MM/DD/YYYY text until then
+ * (which the form's checks report). */
+export function typedDate(raw: string): string {
+  const text = maskDate(raw);
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (!m) return text;
+  const [month, date, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const when = new Date(Date.UTC(year, month - 1, date));
+  const real = when.getUTCFullYear() === year && when.getUTCMonth() === month - 1 && when.getUTCDate() === date;
+  return real ? `${m[3]}-${m[1]}-${m[2]}` : text;
+}
+
+/** A kept date as it shows in a typed date field: MM/DD/YYYY, or the text typed so far. */
+export function shownDate(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? day(value) : value;
+}
+
+/** Whether the screen is at most this wide (a phone, by default). For text that has to be shorter there, like a
+ * dropdown's options: a phone shows them in a list as wide as the longest one, and CSS can't restyle them. */
+export function useNarrow(maxWidth = 600): boolean {
+  const query = `(max-width: ${maxWidth}px)`;
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const watch = window.matchMedia(query);
+      watch.addEventListener("change", onChange);
+      return () => watch.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
 /** Any YYYY-MM-DD dates inside a sentence (cross-check details, review reasons, notes) as MM/DD/YYYY. */

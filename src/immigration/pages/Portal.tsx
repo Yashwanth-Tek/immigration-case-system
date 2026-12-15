@@ -137,9 +137,19 @@ function YourDocuments({ c, state }: { c: Case; state: State }) {
   const [uploaded, setUploaded] = useState("");
   const lines = ownLines(c, state, me);
   const docs = state.docs.filter((d) => d.case_id === c.case_id);
+  // "In" means uploaded and not sent back: being checked, accepted, or not needed.
+  const inCount = lines.filter((s) => s.status !== "not_uploaded" && s.status !== "rejected").length;
   return (
     <section className="card">
-      <h2>{me.role === "applicant" ? "Your documents" : "Company documents"}</h2>
+      <div className="card-head">
+        <h2>{me.role === "applicant" ? "Your documents" : "Company documents"}</h2>
+        <span className="muted small">
+          {inCount} of {lines.length} in
+        </span>
+      </div>
+      <div className="doc-progress" role="progressbar" aria-label="Documents in" aria-valuemin={0} aria-valuemax={lines.length} aria-valuenow={inCount}>
+        <i style={{ width: `${lines.length ? (inCount / lines.length) * 100 : 0}%` }} />
+      </div>
       {c.stage !== "documents_intake" && <p className="muted small">All in. Thank you.</p>}
       <ul className="checklist">
         {lines.map((s) => {

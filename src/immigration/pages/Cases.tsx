@@ -205,17 +205,19 @@ export default function Cases() {
                           <SideBadge c={c} />
                           {c.source === "import" && <span className="badge grey">Imported</span>}
                         </td>
-                        <td>
+                        <td data-label="Waiting on">
                           <WaitingBadge waiting={waitingOn(c, state)} />
                         </td>
-                        <td>{next ? <DeadlineChip deadline={next} /> : <span className="muted">—</span>}</td>
-                        <td>
+                        <td data-label="Next date">{next ? <DeadlineChip deadline={next} /> : <span className="muted">—</span>}</td>
+                        <td data-label="Team">
                           <span className="team" role="img" aria-label={`Attorney ${personName(c.attorney_id)}, paralegal ${personName(c.paralegal_id)}`} title={`Attorney ${personName(c.attorney_id)}, paralegal ${personName(c.paralegal_id)}`}>
                             <Initials name={personName(c.attorney_id)} />
                             <Initials name={personName(c.paralegal_id)} />
                           </span>
                         </td>
-                        <td className="muted">{day(c.opened_on)}</td>
+                        <td className="muted" data-label="Opened">
+                          {day(c.opened_on)}
+                        </td>
                       </tr>
                     );
                   })}

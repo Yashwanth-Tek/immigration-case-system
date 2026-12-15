@@ -1,5 +1,6 @@
 /** The firm admin's screens (Phase 6): checklist templates per visa type, people, employers, and who works on a case.
  * Changes stay in this browser like everything else; templates only affect cases opened after the change. */
+import { JOB_TEXT, NAME_TEXT, namePartsCapital, startsSmall } from "./checks";
 import { type AddedEmployer, type Case, EMPLOYERS, FIRM, type Role, ROLES, type State, type Template, type User, USERS, userById, type VisaType } from "./data";
 
 export function isAdmin(user: User): boolean {
@@ -69,10 +70,20 @@ export const STAFF_ROLE_CHOICES: Role[] = ["attorney", "paralegal", "firm_admin"
 
 export function personProblems(p: PersonInput): Partial<Record<keyof PersonInput, string>> {
   const found: Partial<Record<keyof PersonInput, string>> = {};
-  if (!p.name.trim().includes(" ")) found.name = "Enter the first and last name.";
-  if (!isEmail(p.email)) found.email = "Enter their work email.";
-  else if (USERS.some((u) => u.email.toLowerCase() === p.email.trim().toLowerCase())) found.email = "Someone already signs in with this email.";
+  const name = p.name.trim().replace(/\s+/g, " ");
+  if (!name) found.name = "Enter their first and last name.";
+  else if (!NAME_TEXT.test(name)) found.name = "Use letters only in the name, no numbers or symbols. Hyphens and apostrophes are fine.";
+  else if (!name.includes(" ")) found.name = "Enter the first and last name, like Maria Silva.";
+  else if (!namePartsCapital(name)) found.name = "Start the first and last name with capital letters, like Maria Silva.";
+  const email = p.email.trim().toLowerCase();
+  if (!email) found.email = "Enter their work email.";
+  else if (!isEmail(email)) found.email = `Enter a whole email address, like name@${FIRM_DOMAIN}.`;
+  else if (!email.endsWith(`@${FIRM_DOMAIN.toLowerCase()}`)) found.email = `Use their firm email, ending in @${FIRM_DOMAIN}.`;
+  else if (USERS.some((u) => u.email.toLowerCase() === email)) found.email = "Someone already signs in with this email.";
   if (!STAFF_ROLE_CHOICES.includes(p.role as Role)) found.role = "Pick their role.";
+  const title = p.title.trim();
+  if (title && (!JOB_TEXT.test(title) || !/\p{L}/u.test(title))) found.title = "Use letters, numbers and simple punctuation in the job title, like Senior Paralegal.";
+  else if (title && startsSmall(title)) found.title = "Start the job title with a capital letter, like Senior Paralegal.";
   return found;
 }
 
@@ -81,8 +92,8 @@ export function applyAddPerson(state: State, p: PersonInput, user: User): State 
   const highest = Math.max(0, ...USERS.map((u) => (/^U\d+$/.test(u.user_id) ? Number(u.user_id.slice(1)) : 0)));
   const person: User = {
     user_id: `U${String(highest + 1).padStart(2, "0")}`,
-    name: p.name.trim(),
-    email: p.email.trim(),
+    name: p.name.trim().replace(/\s+/g, " "),
+    email: p.email.trim().toLowerCase(),
     role: p.role as Role,
     title: p.title.trim() || ROLES[p.role as Role].label,
     employer_id: "",
@@ -117,22 +128,71 @@ export function blankEmployer(): EmployerInput {
   return { name: "", fein: "", naics: "", address: "", city: "", state: "", zip: "", phone: "", employees: "", signatory: "", signatory_title: "", signatory_email: "" };
 }
 
+/** USPS codes for the states, DC and the territories USCIS takes petitions from. */
+export const US_STATES = new Set(
+  ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR " +
+    "PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI").split(" "),
+);
+const NAME_CHARS = /^[\p{L}][\p{L} .,'&()-]*$/u; // letters, spaces and . , ' & ( ) -: no digits
+
+/** What each employer field keeps as it's typed: digits only where only digits belong, the FEIN's hyphen added, the
+ * state in capitals. Pasted text is cleaned the same way. */
+export function cleanEmployerField(key: keyof EmployerInput, value: string): string {
+  const digits = (max: number) => value.replace(/\D/g, "").slice(0, max);
+  switch (key) {
+    case "zip":
+      return digits(5);
+    case "naics":
+      return digits(6);
+    case "employees":
+      return digits(7);
+    case "fein": {
+      const d = digits(9);
+      return d.length > 2 ? `${d.slice(0, 2)}-${d.slice(2)}` : d;
+    }
+    case "phone": {
+      const d = digits(10);
+      if (d.length > 6) return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+      if (d.length > 3) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+      return d;
+    }
+    case "state":
+      return value.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+    default:
+      return value;
+  }
+}
+
 export function employerProblems(e: EmployerInput): Partial<Record<keyof EmployerInput, string>> {
   const found: Partial<Record<keyof EmployerInput, string>> = {};
-  if (!e.name.trim()) found.name = "Enter the company's legal name.";
-  else if (Object.values(EMPLOYERS).some((x) => x.name.toLowerCase() === e.name.trim().toLowerCase())) found.name = "This employer is already in the system.";
-  if (!/^\d{2}-\d{7}$/.test(e.fein.trim())) found.fein = "Enter the FEIN as 12-3456789.";
+  const name = e.name.trim();
+  if (!name) found.name = "Enter the company's legal name.";
+  else if (name.length < 2) found.name = "Enter the full legal name.";
+  else if (Object.values(EMPLOYERS).some((x) => x.name.toLowerCase() === name.toLowerCase())) found.name = "This employer is already in the system.";
+  if (!/^\d{2}-\d{7}$/.test(e.fein.trim())) found.fein = "Enter the 9-digit FEIN, like 12-3456789.";
   else if (Object.values(EMPLOYERS).some((x) => x.fein === e.fein.trim())) found.fein = "An employer with this FEIN is already in the system.";
   if (!/^\d{6}$/.test(e.naics.trim())) found.naics = "Enter the 6-digit NAICS code.";
   if (!e.address.trim()) found.address = "Enter the street address.";
+  else if (!/\d/.test(e.address) || !/\p{L}/u.test(e.address)) found.address = "Enter a street number and name, like 400 Main Street.";
   if (!e.city.trim()) found.city = "Enter the city.";
-  if (!/^[A-Za-z]{2}$/.test(e.state.trim())) found.state = "Enter the 2-letter state.";
+  else if (!NAME_CHARS.test(e.city.trim())) found.city = "A city has letters only, no numbers.";
+  else if (startsSmall(e.city)) found.city = "Start the city with a capital letter, like Chicago.";
+  if (!/^[A-Z]{2}$/.test(e.state.trim())) found.state = "Enter the 2-letter state.";
+  else if (!US_STATES.has(e.state.trim())) found.state = "Enter a US state code, like IL.";
   if (!/^\d{5}$/.test(e.zip.trim())) found.zip = "Enter the 5-digit ZIP code.";
+  const phone = e.phone.replace(/\D/g, "");
+  if (phone && phone.length !== 10) found.phone = "Enter a 10-digit US phone number, or leave it empty.";
   const employees = Number(e.employees.replace(/[,\s]/g, ""));
-  if (!Number.isInteger(employees) || employees <= 0) found.employees = "Enter the number of employees in the US.";
-  if (!e.signatory.trim().includes(" ")) found.signatory = "Enter the signatory's first and last name.";
+  if (!e.employees.trim() || !Number.isInteger(employees) || employees <= 0) found.employees = "Enter the number of employees in the US.";
+  const signatory = e.signatory.trim();
+  if (!signatory) found.signatory = "Enter the signatory's first and last name.";
+  else if (!NAME_CHARS.test(signatory)) found.signatory = "A name has letters only, no numbers.";
+  else if (!signatory.includes(" ")) found.signatory = "Enter the signatory's first and last name.";
+  else if (!namePartsCapital(signatory)) found.signatory = "Start the first and last name with capital letters, like Rachel Owens.";
   if (!e.signatory_title.trim()) found.signatory_title = "Enter the signatory's job title.";
-  if (!isEmail(e.signatory_email)) found.signatory_email = "Enter the signatory's email. Their invitation goes there.";
+  else if (/\d/.test(e.signatory_title)) found.signatory_title = "A job title has no numbers.";
+  else if (startsSmall(e.signatory_title)) found.signatory_title = "Start the job title with a capital letter, like HR Director.";
+  if (!isEmail(e.signatory_email)) found.signatory_email = "Enter the signatory's email, like name@company.com. Their invitation goes there.";
   else if (USERS.some((u) => u.email.toLowerCase() === e.signatory_email.trim().toLowerCase())) found.signatory_email = "Someone already signs in with this email.";
   return found;
 }
@@ -147,7 +207,7 @@ export function applyAddEmployer(state: State, e: EmployerInput, user: User): St
     name: e.name.trim(),
     fein: e.fein.trim(),
     naics: e.naics.trim(),
-    address: e.address.trim(),
+    address: e.address.trim().split(/\s*\n\s*/).filter(Boolean).join(", "), // the textarea's lines, as one line
     city: e.city.trim(),
     state: e.state.trim().toUpperCase(),
     zip: e.zip.trim(),
